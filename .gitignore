@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 **/node_modules/
 .next/
 **/.next/
@@ -12,3 +12,11 @@
 __pycache__/
 *.pyc
 .vercel/
+coverage/
+dist/
+.turbo/
+.env.*
+!.env.example
+**/.env.*
+!**/.env.example
+playwright-report/
