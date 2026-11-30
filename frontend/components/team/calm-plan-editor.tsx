@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { Button, Card, CardHeader, ListEditor } from '@/components/ui/core';
+import { Button, Card, CardHeader } from '@/components/ui/core';
+import { ListEditor } from '@/components/ui/form';
 import { Field, Input, Textarea } from '@/components/ui/form';
 import { Modal, useToast } from '@/components/ui/overlay';
 import { errorMessage, put } from '@/lib/api';

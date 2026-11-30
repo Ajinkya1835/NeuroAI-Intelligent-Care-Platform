@@ -70,7 +70,7 @@ function CheckinsInner() {
   const toast = useToast();
   const { data, error, isLoading, isValidating, mutate } = useChildApi<CheckinList>(`/checkins?days=${range}`);
   const timezone = child?.timezone || user?.timezone || 'UTC';
-  const canEdit = user?.role === 'parent' && !!child?.access.isParent;
+  const canEdit = user?.role === 'parent' && !!child?.isOwner;
   const today = data?.today || todayIn(timezone);
   const days = Number(range);
   const from = addDays(today, -(days - 1));
@@ -151,5 +151,4 @@ function CheckinsInner() {
 
 export default function CheckinsPage() {
   return <RequireChild><CheckinsInner /></RequireChild>;
-}  
- 
+}

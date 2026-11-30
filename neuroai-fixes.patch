@@ -1,0 +1,1252 @@
+From bd1477c8e0b529a5f3032ef14e59457f0fe673df Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 18:00:41 +0000
+Subject: [PATCH] Fix learning module schema, stray bytes/fence, tsconfig
+ alias, import/prop name errors
+
+---
+ .../sensory-learning-and-exploration.json     | 740 ++++++++++++------
+ frontend/app/(app)/checkins/page.tsx          | 309 ++++----
+ frontend/app/(app)/child/page.tsx             |   4 +-
+ frontend/app/(app)/children/new/page.tsx      |   1 -
+ frontend/app/(app)/dashboard/page.tsx         |   6 +-
+ frontend/app/(app)/insights/page.tsx          |   2 +-
+ frontend/components/team/calm-plan-editor.tsx |   3 +-
+ frontend/components/team/child-fields.tsx     |   3 +-
+ frontend/components/ui/core.tsx               |   2 -
+ frontend/package-lock.json                    |   8 +-
+ frontend/package.json                         |   2 +-
+ frontend/tsconfig.json                        |   2 +
+ 12 files changed, 686 insertions(+), 396 deletions(-)
+
+diff --git a/backend/content/learning/sensory-learning-and-exploration.json b/backend/content/learning/sensory-learning-and-exploration.json
+index 6839300..5c9a4f9 100644
+--- a/backend/content/learning/sensory-learning-and-exploration.json
++++ b/backend/content/learning/sensory-learning-and-exploration.json
+@@ -1,229 +1,517 @@
+ {
+-    "id": "s2-c1",
+-    "title": "Touch and texture",
+-    "summary": "Explore safe textures at the child's pace.",
+-    "subchapters": [
+-        {
+-            "id": "s2-c1-s1",
+-            "title": "Touch and texture",
+-            "minutes": 2,
+-            "body": "Offer two safe objects with different textures. Let your child touch, look at, smell or avoid them. There is no need to force touching. Watch for signals that say more, stop or change.\n\n**A break is a valid response.**",
+-            "takeaway": "Sensory exploration should be safe and voluntary.",
+-            "sources": [],
+-            "questions": [
+-                {
+-                    "id": "s2-c1-s1-q1",
+-                    "q": "What should an adult do when a child does not want to touch an object?",
+-                    "options": [
+-                        "Hold the child's hand onto it",
+-                        "Keep asking until they touch it",
+-                        "Offer a break or another way to explore"
+-                    ],
+-                    "answer": 2,
+-                    "explanation": "Children communicate preferences through actions and signals. Exploration should remain voluntary."
+-                }
+-            ],
+-            "quiz": [
+-                {
+-                    "id": "s2-c1-q1",
+-                    "q": "Which is a good sensory practice?",
+-                    "options": [
+-                        "Force every activity",
+-                        "Follow the child's signals",
+-                        "Ignore discomfort"
+-                    ],
+-                    "answer": 1,
+-                    "explanation": "Following signals supports safety and trust."
+-                },
+-                {
+-                    "id": "s2-c1-q2",
+-                    "q": "Can looking at an object be a form of exploration?",
+-                    "options": [
+-                        "Yes",
+-                        "No"
+-                    ],
+-                    "answer": 0,
+-                    "explanation": "Children can explore with different senses and do not have to touch everything."
+-                },
+-                {
+-                    "id": "s2-c1-q3",
+-                    "q": "What can a break communicate?",
+-                    "options": [
+-                        "The child needs a pause or change",
+-                        "The child has failed",
+-                        "Nothing"
+-                    ],
+-                    "answer": 0,
+-                    "explanation": "A break is useful communication."
+-                },
+-                {
+-                    "id": "s2-c1-q4",
+-                    "q": "How many objects should you start with?",
+-                    "options": [
+-                        "One or two",
+-                        "Twenty",
+-                        "As many as possible"
+-                    ],
+-                    "answer": 0,
+-                    "explanation": "A small number reduces overload."
+-                },
+-                {
+-                    "id": "s2-c1-q5",
+-                    "q": "Should texture activities be forced?",
+-                    "options": [
+-                        "No",
+-                        "Yes"
+-                    ],
+-                    "answer": 0,
+-                    "explanation": "Sensory learning should be safe and voluntary."
+-                }
+-            ]
+-        },
+-        {
+-            "id": "s2-c2",
+-            "title": "Pour and scoop",
+-            "summary": "Build fine-motor practice through predictable play.",
+-            "subchapters": [
+-                {
+-                    "id": "s2-c2-s1",
+-                    "title": "Pour and scoop",
+-                    "minutes": 2,
+-                    "body": "Use a tray, cup and spoon with water or a dry material. Demonstrate scoop, carry and pour. Start with a small amount and allow your child to watch or copy. Keep the activity supervised.",
+-                    "takeaway": "Repeated, predictable actions can support learning.",
+-                    "sources": [],
+-                    "questions": [
+-                        {
+-                            "id": "s2-c2-s1-q1",
+-                            "q": "Why use a tray?",
+-                            "options": [
+-                                "It defines a manageable play space",
+-                                "It prevents all mess",
+-                                "It makes the activity harder"
+-                            ],
+-                            "answer": 0,
+-                            "explanation": "A tray gives the activity a clear boundary, although some mess is expected."
+-                        }
+-                    ],
+-                    "quiz": [
+-                        {
+-                            "id": "s2-c2-q1",
+-                            "q": "What is a helpful first step?",
+-                            "options": [
+-                                "Demonstrate slowly",
+-                                "Rush the child",
+-                                "Give many tools at once"
+-                            ],
+-                            "answer": 0,
+-                            "explanation": "A slow demonstration makes the sequence predictable."
+-                        },
+-                        {
+-                            "id": "s2-c2-q2",
+-                            "q": "Should water play be supervised?",
+-                            "options": [
+-                                "No",
+-                                "Yes"
+-                            ],
+-                            "answer": 1,
+-                            "explanation": "Children should be supervised around water and small materials."
+-                        },
+-                        {
+-                            "id": "s2-c2-q3",
+-                            "q": "What can a child do instead of pouring?",
+-                            "options": [
+-                                "Watch or scoop",
+-                                "Be forced to copy",
+-                                "Nothing"
+-                            ],
+-                            "answer": 0,
+-                            "explanation": "Participation can take different forms."
+-                        },
+-                        {
+-                            "id": "s2-c2-q4",
+-                            "q": "What supports predictability?",
+-                            "options": [
+-                                "Repeating the same short sequence",
+-                                "Removing all structure",
+-                                "Changing every step"
+-                            ],
+-                            "answer": 0,
+-                            "explanation": "A repeated sequence is easier to anticipate."
+-                        },
+-                        {
+-                            "id": "s2-c2-q5",
+-                            "q": "What should an adult accept?",
+-                            "options": [
+-                                "No communication",
+-                                "Attempts and pauses",
+-                                "Only perfect results"
+-                            ],
+-                            "answer": 1,
+-                            "explanation": "Attempts and pauses provide useful information."
+-                        }
+-                    ]
+-                }
+-            ]
+-        },
+-        {
+-            "id": "s2-c3",
+-            "title": "Move and play",
+-            "summary": "Use safe movement and follow the child's lead.",
+-            "subchapters": [
+-                {
+-                    "id": "s2-c3-s1",
+-                    "title": "Move and play",
+-                    "minutes": 2,
+-                    "body": "Offer one movement at a time: stretch, push, roll or jump. Demonstrate, pause and let your child choose whether to join. Keep the space clear and stop when movement no longer feels comfortable.",
+-                    "takeaway": "Movement is most useful when it feels safe and enjoyable.",
+-                    "sources": [],
+-                    "questions": [
+-                        {
+-                            "id": "s2-c3-s1-q1",
+-                            "q": "What should happen after demonstrating a movement?",
+-                            "options": [
+-                                "Immediately add more movements",
+-                                "Pause and give the child time",
+-                                "Move the child's body"
+-                            ],
+-                            "answer": 1,
+-                            "explanation": "A pause gives the child time to process and respond."
+-                        }
+-                    ],
+-                    "quiz": [
+-                        {
+-                            "id": "s2-c3-q1",
+-                            "q": "How many new movements should you introduce first?",
+-                            "options": [
+-                                "One",
+-                                "Ten",
+-                                "All at once"
+-                            ],
+-                            "answer": 0,
+-                            "explanation": "One movement is easier to understand."
+-                        },
+-                        {
+-                            "id": "s2-c3-q2",
+-                            "q": "Should movement be forced?",
+-                            "options": [
+-                                "No",
+-                                "Yes"
+-                            ],
+-                            "answer": 0,
+-                            "explanation": "The child should be able to pause or decline."
+-                        },
+-                        {
+-                            "id": "s2-c3-q3",
+-                            "q": "What makes movement safer?",
+-                            "options": [
+-                                "A clear space and stopping when uncomfortable",
+-                                "Moving as fast as possible",
+-                                "Ignoring discomfort"
+-                            ],
+-                            "answer": 0,
+-                            "explanation": "A clear space and respecting comfort keep movement safe."
+-                        }
+-                    ]
+-                }
+-            ]
++  "slug": "sensory-learning-and-exploration",
++  "order": 2,
++  "title": "Sensory Learning and Exploration",
++  "level": "Beginner",
++  "summary": "Gentle ways to explore touch, movement, sensory environments and personal choices.",
++  "outcomes": [
++    "Explore touch and texture safely",
++    "Practise pouring and scooping",
++    "Notice movement and the environment",
++    "Sort by a simple feature",
++    "Communicate sensory choices"
++  ],
++  "chapters": [
++    {
++      "id": "s2-c1",
++      "title": "Touch and texture",
++      "summary": "Explore safe textures at the child's pace.",
++      "subchapters": [
++        {
++          "id": "s2-c1-s1",
++          "title": "Touch and texture",
++          "minutes": 2,
++          "body": "Offer two safe objects with different textures. Let your child touch, look at, smell or avoid them. There is no need to force touching. Watch for signals that say more, stop or change.\n\n**A break is a valid response.**",
++          "takeaway": "Sensory exploration should be safe and voluntary.",
++          "sources": [],
++          "questions": [
++            {
++              "id": "s2-c1-s1-q1",
++              "q": "What should an adult do when a child does not want to touch an object?",
++              "options": [
++                "Offer a break or another way to explore",
++                "Hold the child's hand onto it",
++                "Keep asking until they touch it"
++              ],
++              "answer": 0,
++              "explanation": "Children communicate preferences through actions and signals. Exploration should remain voluntary."
++            }
++          ]
++        }
++      ],
++      "quiz": [
++        {
++          "id": "s2-c1-q1",
++          "q": "Which is a good sensory practice?",
++          "options": [
++            "Follow the child's signals",
++            "Force every activity",
++            "Ignore discomfort"
++          ],
++          "answer": 0,
++          "explanation": "Following signals supports safety and trust."
++        },
++        {
++          "id": "s2-c1-q2",
++          "q": "Can looking at an object be a form of exploration?",
++          "options": [
++            "Yes",
++            "No"
++          ],
++          "answer": 0,
++          "explanation": "Children can explore with different senses and do not have to touch everything."
++        },
++        {
++          "id": "s2-c1-q3",
++          "q": "What can a break communicate?",
++          "options": [
++            "The child needs a pause or change",
++            "The child has failed",
++            "Nothing"
++          ],
++          "answer": 0,
++          "explanation": "A break is useful communication."
++        },
++        {
++          "id": "s2-c1-q4",
++          "q": "How many objects should you start with?",
++          "options": [
++            "One or two",
++            "Twenty",
++            "As many as possible"
++          ],
++          "answer": 0,
++          "explanation": "A small number reduces overload."
++        },
++        {
++          "id": "s2-c1-q5",
++          "q": "Should texture activities be forced?",
++          "options": [
++            "No",
++            "Yes"
++          ],
++          "answer": 0,
++          "explanation": "Sensory learning should be safe and voluntary."
++        }
++      ]
++    },
++    {
++      "id": "s2-c2",
++      "title": "Pour and scoop",
++      "summary": "Build fine-motor practice through predictable play.",
++      "subchapters": [
++        {
++          "id": "s2-c2-s1",
++          "title": "Pour and scoop",
++          "minutes": 2,
++          "body": "Use a tray, cup and spoon with water or a dry material. Demonstrate scoop, carry and pour. Start with a small amount and allow your child to watch or copy. Keep the activity supervised.",
++          "takeaway": "Repeated, predictable actions can support learning.",
++          "sources": [],
++          "questions": [
++            {
++              "id": "s2-c2-s1-q1",
++              "q": "Why use a tray?",
++              "options": [
++                "It defines a manageable play space",
++                "It makes the activity harder",
++                "It prevents all mess"
++              ],
++              "answer": 0,
++              "explanation": "A tray gives the activity a clear boundary, although some mess is expected."
++            }
++          ]
++        }
++      ],
++      "quiz": [
++        {
++          "id": "s2-c2-q1",
++          "q": "What is a helpful first step?",
++          "options": [
++            "Demonstrate slowly",
++            "Give many tools at once",
++            "Rush the child"
++          ],
++          "answer": 0,
++          "explanation": "A slow demonstration makes the sequence predictable."
++        },
++        {
++          "id": "s2-c2-q2",
++          "q": "Should water play be supervised?",
++          "options": [
++            "Yes",
++            "No"
++          ],
++          "answer": 0,
++          "explanation": "Children should be supervised around water and small materials."
++        },
++        {
++          "id": "s2-c2-q3",
++          "q": "What can a child do instead of pouring?",
++          "options": [
++            "Watch or scoop",
++            "Nothing",
++            "Be forced to copy"
++          ],
++          "answer": 0,
++          "explanation": "Participation can take different forms."
++        },
++        {
++          "id": "s2-c2-q4",
++          "q": "What supports predictability?",
++          "options": [
++            "Repeating the same short sequence",
++            "Changing every step",
++            "Removing all structure"
++          ],
++          "answer": 0,
++          "explanation": "A repeated sequence is easier to anticipate."
++        },
++        {
++          "id": "s2-c2-q5",
++          "q": "What should an adult accept?",
++          "options": [
++            "Attempts and pauses",
++            "Only perfect results",
++            "No communication"
++          ],
++          "answer": 0,
++          "explanation": "Attempts and pauses provide useful information."
++        }
++      ]
++    },
++    {
++      "id": "s2-c3",
++      "title": "Move and play",
++      "summary": "Use safe movement and follow the child's lead.",
++      "subchapters": [
++        {
++          "id": "s2-c3-s1",
++          "title": "Move and play",
++          "minutes": 2,
++          "body": "Offer one movement at a time: stretch, push, roll or jump. Demonstrate, pause and let your child choose whether to join. Keep the space clear and stop when movement no longer feels comfortable.",
++          "takeaway": "Movement is most useful when it feels safe and enjoyable.",
++          "sources": [],
++          "questions": [
++            {
++              "id": "s2-c3-s1-q1",
++              "q": "What should happen after demonstrating a movement?",
++              "options": [
++                "Pause and give the child time",
++                "Move the child's body",
++                "Immediately add more movements"
++              ],
++              "answer": 0,
++              "explanation": "A pause gives the child time to process and respond."
++            }
++          ]
++        }
++      ],
++      "quiz": [
++        {
++          "id": "s2-c3-q1",
++          "q": "How many new movements should you introduce first?",
++          "options": [
++            "One",
++            "Ten",
++            "All at once"
++          ],
++          "answer": 0,
++          "explanation": "One movement is easier to understand."
++        },
++        {
++          "id": "s2-c3-q2",
++          "q": "Should movement be forced?",
++          "options": [
++            "No",
++            "Yes"
++          ],
++          "answer": 0,
++          "explanation": "The child should be able to pause or decline."
++        },
++        {
++          "id": "s2-c3-q3",
++          "q": "What makes movement safer?",
++          "options": [
++            "A clear space",
++            "Clutter",
++            "Rushing"
++          ],
++          "answer": 0,
++          "explanation": "A clear space reduces hazards."
++        },
++        {
++          "id": "s2-c3-q4",
++          "q": "What should adults notice?",
++          "options": [
++            "Signals of comfort or discomfort",
++            "Only speed",
++            "Only accuracy"
++          ],
++          "answer": 0,
++          "explanation": "Comfort and communication matter more than performance."
++        },
++        {
++          "id": "s2-c3-q5",
++          "q": "Can watching count as participation?",
++          "options": [
++            "Yes",
++            "No"
++          ],
++          "answer": 0,
++          "explanation": "Watching can be an important first step."
++        }
++      ]
++    },
++    {
++      "id": "s2-c4",
++      "title": "Sensory walk",
++      "summary": "Notice one feature of a familiar environment.",
++      "subchapters": [
++        {
++          "id": "s2-c4-s1",
++          "title": "Sensory walk",
++          "minutes": 2,
++          "body": "Take a short familiar walk and notice one sound, color, texture or movement. Keep the route predictable. Offer headphones, a quiet route or a return home when needed.",
++          "takeaway": "Noticing can be gentle and selective.",
++          "sources": [],
++          "questions": [
++            {
++              "id": "s2-c4-s1-q1",
++              "q": "What is a good sensory-walk goal?",
++              "options": [
++                "Notice one feature",
++                "Notice everything",
++                "Walk despite distress"
++              ],
++              "answer": 0,
++              "explanation": "One feature keeps the task manageable."
++            }
++          ]
++        }
++      ],
++      "quiz": [
++        {
++          "id": "s2-c4-q1",
++          "q": "What route is best to begin with?",
++          "options": [
++            "A familiar route",
++            "An unpredictable route",
++            "A crowded route"
++          ],
++          "answer": 0,
++          "explanation": "Familiarity can reduce uncertainty."
++        },
++        {
++          "id": "s2-c4-q2",
++          "q": "What can help with sound?",
++          "options": [
++            "Headphones or a quieter route",
++            "More noise",
++            "Ignoring distress"
++          ],
++          "answer": 0,
++          "explanation": "Environmental adjustments can support comfort."
++        },
++        {
++          "id": "s2-c4-q3",
++          "q": "How many features should you notice first?",
++          "options": [
++            "One",
++            "Every feature",
++            "None"
++          ],
++          "answer": 0,
++          "explanation": "One focus is easier to manage."
++        },
++        {
++          "id": "s2-c4-q4",
++          "q": "Can a child choose to return home?",
++          "options": [
++            "Yes",
++            "No"
++          ],
++          "answer": 0,
++          "explanation": "A return or break is a valid choice."
++        },
++        {
++          "id": "s2-c4-q5",
++          "q": "What matters more than finishing?",
++          "options": [
++            "Safety and comfort",
++            "Distance",
++            "Speed"
++          ],
++          "answer": 0,
++          "explanation": "Safety and comfort guide the activity."
++        }
++      ]
++    },
++    {
++      "id": "s2-c5",
++      "title": "Sort by shape",
++      "summary": "Use one simple sorting rule.",
++      "subchapters": [
++        {
++          "id": "s2-c5-s1",
++          "title": "Sort by shape",
++          "minutes": 2,
++          "body": "Start with two groups of safe objects. Show the sorting rule, such as round and not round, then let your child place objects. Add a third group only when the first rule is comfortable.",
++          "takeaway": "One clear rule makes sorting easier.",
++          "sources": [],
++          "questions": [
++            {
++              "id": "s2-c5-s1-q1",
++              "q": "What should you do first?",
++              "options": [
++                "Use one simple rule",
++                "Use many rules",
++                "Hide the objects"
++              ],
++              "answer": 0,
++              "explanation": "A single rule reduces the thinking load."
++            }
++          ]
++        }
++      ],
++      "quiz": [
++        {
++          "id": "s2-c5-q1",
++          "q": "How many groups are a good starting point?",
++          "options": [
++            "Two",
++            "Ten",
++            "None"
++          ],
++          "answer": 0,
++          "explanation": "Two groups are easier to compare."
++        },
++        {
++          "id": "s2-c5-q2",
++          "q": "What is a sorting rule?",
++          "options": [
++            "A feature used to group items",
++            "A punishment",
++            "A random guess"
++          ],
++          "answer": 0,
++          "explanation": "Shape or color can be a sorting feature."
++        },
++        {
++          "id": "s2-c5-q3",
++          "q": "When should you add another group?",
++          "options": [
++            "When the first rule is comfortable",
++            "Immediately",
++            "Never"
++          ],
++          "answer": 0,
++          "explanation": "Increase complexity gradually."
++        },
++        {
++          "id": "s2-c5-q4",
++          "q": "Can the child point instead of speak?",
++          "options": [
++            "Yes",
++            "No"
++          ],
++          "answer": 0,
++          "explanation": "Communication can be spoken, gestural or visual."
++        },
++        {
++          "id": "s2-c5-q5",
++          "q": "What should adults praise?",
++          "options": [
++            "Looking, trying and sorting",
++            "Only speed",
++            "Only perfect answers"
++          ],
++          "answer": 0,
++          "explanation": "Effort and engagement support learning."
++        }
++      ]
++    },
++    {
++      "id": "s2-c6",
++      "title": "My sensory choices",
++      "summary": "Support communication about comfort and preferences.",
++      "subchapters": [
++        {
++          "id": "s2-c6-s1",
++          "title": "My sensory choices",
++          "minutes": 2,
++          "body": "Offer two safe options, such as quiet or music, soft or rough, and ask your child to point, gesture, speak or use a picture. Honour the answer and offer a break when requested.",
++          "takeaway": "A choice or a break is communication.",
++          "sources": [],
++          "questions": [
++            {
++              "id": "s2-c6-s1-q1",
++              "q": "What should happen after a child makes a sensory choice?",
++              "options": [
++                "Honour it when safe",
++                "Ignore it",
++                "Offer more pressure"
++              ],
++              "answer": 0,
++              "explanation": "Honouring choices teaches that communication works."
++            }
++          ]
++        }
++      ],
++      "quiz": [
++        {
++          "id": "s2-c6-q1",
++          "q": "How many options should you offer first?",
++          "options": [
++            "Two",
++            "Twenty",
++            "None"
++          ],
++          "answer": 0,
++          "explanation": "Two options are easier to compare."
++        },
++        {
++          "id": "s2-c6-q2",
++          "q": "Can a picture communicate a choice?",
++          "options": [
++            "Yes",
++            "No"
++          ],
++          "answer": 0,
++          "explanation": "Pictures are valid communication."
++        },
++        {
++          "id": "s2-c6-q3",
++          "q": "What does a break request communicate?",
++          "options": [
++            "Stop or pause is needed",
++            "The child is naughty",
++            "Nothing"
++          ],
++          "answer": 0,
++          "explanation": "A break is useful information about comfort."
++        },
++        {
++          "id": "s2-c6-q4",
++          "q": "Should safe choices be honoured?",
++          "options": [
++            "Yes",
++            "No"
++          ],
++          "answer": 0,
++          "explanation": "Respecting choices builds trust and self-advocacy."
++        },
++        {
++          "id": "s2-c6-q5",
++          "q": "What is the goal?",
++          "options": [
++            "Useful communication and comfort",
++            "Perfect compliance",
++            "Long sessions"
++          ],
++          "answer": 0,
++          "explanation": "The goal is communication and supported participation."
+         }
+-    ]
++      ]
++    }
++  ]
+ }
+diff --git a/frontend/app/(app)/checkins/page.tsx b/frontend/app/(app)/checkins/page.tsx
+index 60f19e5..7eae2a1 100644
+--- a/frontend/app/(app)/checkins/page.tsx
++++ b/frontend/app/(app)/checkins/page.tsx
+@@ -1,155 +1,154 @@
+-'use client';
+-import { useMemo, useState } from 'react';
+-import { CalendarDays, Moon, Pencil, Plus, Smile, Trash2 } from 'lucide-react';
+-import { Button, Card, CardHeader, EmptyState, ErrorBox, IconButton, PageHeader, Skeleton, Stat, cx } from '@/components/ui/core';
+-import { RequireChild } from '@/components/shell/app-shell';
+-import { CheckInForm } from '@/components/care/checkin-form';
+-import { ChartCard, ColumnChart, LineChart } from '@/components/charts';
+-import { useConfirm, useToast } from '@/components/ui/overlay';
+-import { useAuth } from '@/lib/auth';
+-import { useChild } from '@/lib/child';
+-import { useChildApi } from '@/lib/hooks';
+-import { del, errorMessage } from '@/lib/api';
+-import { addDays, dayLabel, todayIn } from '@/lib/format';
+-import { MOODS } from '@/lib/options';
+-import type { Checkin, CheckinList } from '@/lib/types';
+-
+-type Range = '14' | '30' | '60';
+-const RANGES: { value: Range; label: string }[] = [
+-  { value: '14', label: '2 weeks' }, { value: '30', label: '30 days' }, { value: '60', label: '60 days' }
+-];
+-
+-function RangePicker({ value, onChange }: { value: Range; onChange: (value: Range) => void }) {
+-  return (
+-    <div className="flex flex-wrap gap-2" role="group" aria-label="Chart date range">
+-      {RANGES.map((range) => (
+-        <button key={range.value} type="button" aria-pressed={value === range.value} onClick={() => onChange(range.value)}
+-          className={cx('rounded-full border px-3 py-1.5 text-sm font-medium', value === range.value ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-ink-2 hover:bg-brand-50')}>
+-          {range.label}
+-        </button>
+-      ))}
+-    </div>
+-  );
+-}
+-
+-function CheckinRow({ item, timezone, canEdit, onEdit, onDelete }: {
+-  item: Checkin; timezone: string; canEdit: boolean; onEdit: () => void; onDelete: () => void;
+-}) {
+-  const mood = item.mood == null ? null : MOODS[item.mood];
+-  return (
+-    <li className="rounded-xl border border-line p-4">
+-      <div className="flex items-start justify-between gap-3">
+-        <div>
+-          <time className="text-sm font-semibold text-ink" dateTime={item.date}>{dayLabel(item.date, timezone)}</time>
+-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
+-            <span>{item.sleepHours == null ? 'Sleep not recorded' : `${item.sleepHours}h sleep`}</span>
+-            <span>{mood ? `${mood.face} ${mood.label}` : 'Mood not recorded'}</span>
+-            {item.sleepQuality != null ? <span>Sleep quality {item.sleepQuality}/5</span> : null}
+-            {item.appetite ? <span>Appetite: {item.appetite}</span> : null}
+-            {item.medsTaken != null ? <span>Medication: {item.medsTaken ? 'taken' : 'not taken'}</span> : null}
+-          </div>
+-          {item.notes ? <p className="mt-2 whitespace-pre-wrap text-sm text-muted">{item.notes}</p> : null}
+-        </div>
+-        {canEdit ? (
+-          <div className="flex shrink-0 gap-1">
+-            <IconButton icon={Pencil} label={`Edit check-in for ${item.date}`} onClick={onEdit} />
+-            <IconButton icon={Trash2} label={`Delete check-in for ${item.date}`} onClick={onDelete} />
+-          </div>
+-        ) : null}
+-      </div>
+-    </li>
+-  );
+-}
+-
+-function CheckinsInner() {
+-  const { child, childId } = useChild();
+-  const { user } = useAuth();
+-  const [range, setRange] = useState<Range>('30');
+-  const [formDate, setFormDate] = useState<string | null>(null);
+-  const confirm = useConfirm();
+-  const toast = useToast();
+-  const { data, error, isLoading, isValidating, mutate } = useChildApi<CheckinList>(`/checkins?days=${range}`);
+-  const timezone = child?.timezone || user?.timezone || 'UTC';
+-  const canEdit = user?.role === 'parent' && !!child?.access.isParent;
+-  const today = data?.today || todayIn(timezone);
+-  const days = Number(range);
+-  const from = addDays(today, -(days - 1));
+-  const series = useMemo(() => data?.series || [], [data?.series]);
+-  const sleepSeries = series.flatMap((item) => item.sleepHours === null ? [] : [{ label: dayLabel(item.date, timezone), title: item.date, value: item.sleepHours }]);
+-  const moodSeries = series.map((item) => ({ label: dayLabel(item.date, timezone), title: item.date, value: item.mood }));
+-  const episodeSeries = series.map((item) => ({ label: dayLabel(item.date, timezone), value: item.episodes, title: item.date }));
+-  const hasSleep = sleepSeries.length > 0;
+-  const hasMood = series.some((item) => item.mood !== null);
+-
+-  async function remove(item: Checkin) {
+-    const ok = await confirm({ title: 'Delete this check-in?', body: `The check-in from ${dayLabel(item.date, timezone)} will be removed.`, confirmLabel: 'Delete', danger: true });
+-    if (!ok) return;
+-    try {
+-      await del(`/api/children/${childId}/checkins/${item.date}`);
+-      toast('Check-in deleted');
+-      await mutate();
+-    } catch (e) {
+-      toast(errorMessage(e), 'bad');
+-    }
+-  }
+-
+-  if (!child || !childId) return null;
+-  return (
+-    <div className="flex flex-col gap-6">
+-      <PageHeader eyebrow="Care" title="Sleep & mood" subtitle={`Daily check-ins for ${child.name}.`}
+-        actions={canEdit ? <Button icon={Plus} onClick={() => setFormDate(today)}>Add today's check-in</Button> : undefined} />
+-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+-        <Stat label="Check-ins" value={data?.summary.count ?? 0} icon={CalendarDays} />
+-        <Stat label="Average sleep" value={data?.summary.avgSleep == null ? '-' : `${data.summary.avgSleep} h`} icon={Moon} tone="lilac" />
+-        <Stat label="Average mood" value={data?.summary.avgMood == null ? '-' : `${data.summary.avgMood}/5`} icon={Smile} tone="sun" />
+-      </div>
+-      {error && !data ? <ErrorBox error={error} onRetry={() => mutate()} /> : null}
+-      {isLoading && !data ? <div className="flex flex-col gap-3"><Skeleton className="h-64" /><Skeleton className="h-48" /></div> : null}
+-      {data && data.items.length === 0 ? (
+-        <EmptyState icon={Moon} title="No check-ins recorded yet" action={canEdit ? <Button icon={Plus} onClick={() => setFormDate(today)}>Add today's check-in</Button> : undefined}>
+-          A quick daily check-in helps connect sleep and mood with the rest of the care record.
+-        </EmptyState>
+-      ) : null}
+-      {data ? (
+-        <div aria-busy={isValidating} className={cx('flex flex-col gap-6 transition-opacity', isValidating && 'opacity-60')}>
+-          <Card className="p-4 sm:p-5">
+-            <CardHeader title="Trends" subtitle={`Daily records from ${dayLabel(from, timezone)} onwards`} action={<RangePicker value={range} onChange={setRange} />} />
+-            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+-              <ChartCard title="Sleep" subtitle="Hours slept each night" table={{ columns: ['Date', 'Hours'], rows: series.map((item) => [dayLabel(item.date, timezone), item.sleepHours]) }} empty={hasSleep ? false : 'No sleep amounts recorded in this period.'}>
+-                <ColumnChart data={sleepSeries} unit="h" />
+-              </ChartCard>
+-              <ChartCard title="Mood" subtitle="Daily mood from 1 to 5" table={{ columns: ['Date', 'Mood'], rows: series.map((item) => [dayLabel(item.date, timezone), item.mood]) }} empty={hasMood ? false : 'No moods recorded in this period.'}>
+-                <LineChart data={moodSeries} yMin={1} yMax={5} unit="/5" />
+-              </ChartCard>
+-            </div>
+-            <div className="mt-5">
+-              <ChartCard title="Episodes" subtitle="Episodes logged on each check-in day" table={{ columns: ['Date', 'Episodes'], rows: series.map((item) => [dayLabel(item.date, timezone), item.episodes]) }}>
+-                <ColumnChart data={episodeSeries} unit="episodes" />
+-              </ChartCard>
+-            </div>
+-          </Card>
+-          {data.items.length ? (
+-            <Card className="p-4 sm:p-5">
+-              <CardHeader title="Daily check-ins" subtitle={`${data.items.length} recorded, newest first`} />
+-              <ul className="mt-4 flex flex-col gap-3">
+-                {data.items.map((item) => (
+-                  <CheckinRow key={item._id} item={item} timezone={timezone} canEdit={canEdit}
+-                    onEdit={() => setFormDate(item.date)} onDelete={() => remove(item)} />
+-                ))}
+-              </ul>
+-            </Card>
+-          ) : null}
+-        </div>
+-      ) : null}
+-      {canEdit && formDate ? (
+-        <CheckInForm open onClose={() => setFormDate(null)} childId={child._id} childName={child.name} date={formDate}
+-          existing={data?.items.find((item) => item.date === formDate) ?? null} timezone={timezone} />
+-      ) : null}
+-    </div>
+-  );
+-}
+-
+-export default function CheckinsPage() {
+-  return <RequireChild><CheckinsInner /></RequireChild>;
+-}  
+- 
+\ No newline at end of file
++'use client';
++import { useMemo, useState } from 'react';
++import { CalendarDays, Moon, Pencil, Plus, Smile, Trash2 } from 'lucide-react';
++import { Button, Card, CardHeader, EmptyState, ErrorBox, IconButton, PageHeader, Skeleton, Stat, cx } from '@/components/ui/core';
++import { RequireChild } from '@/components/shell/app-shell';
++import { CheckInForm } from '@/components/care/checkin-form';
++import { ChartCard, ColumnChart, LineChart } from '@/components/charts';
++import { useConfirm, useToast } from '@/components/ui/overlay';
++import { useAuth } from '@/lib/auth';
++import { useChild } from '@/lib/child';
++import { useChildApi } from '@/lib/hooks';
++import { del, errorMessage } from '@/lib/api';
++import { addDays, dayLabel, todayIn } from '@/lib/format';
++import { MOODS } from '@/lib/options';
++import type { Checkin, CheckinList } from '@/lib/types';
++
++type Range = '14' | '30' | '60';
++const RANGES: { value: Range; label: string }[] = [
++  { value: '14', label: '2 weeks' }, { value: '30', label: '30 days' }, { value: '60', label: '60 days' }
++];
++
++function RangePicker({ value, onChange }: { value: Range; onChange: (value: Range) => void }) {
++  return (
++    <div className="flex flex-wrap gap-2" role="group" aria-label="Chart date range">
++      {RANGES.map((range) => (
++        <button key={range.value} type="button" aria-pressed={value === range.value} onClick={() => onChange(range.value)}
++          className={cx('rounded-full border px-3 py-1.5 text-sm font-medium', value === range.value ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-ink-2 hover:bg-brand-50')}>
++          {range.label}
++        </button>
++      ))}
++    </div>
++  );
++}
++
++function CheckinRow({ item, timezone, canEdit, onEdit, onDelete }: {
++  item: Checkin; timezone: string; canEdit: boolean; onEdit: () => void; onDelete: () => void;
++}) {
++  const mood = item.mood == null ? null : MOODS[item.mood];
++  return (
++    <li className="rounded-xl border border-line p-4">
++      <div className="flex items-start justify-between gap-3">
++        <div>
++          <time className="text-sm font-semibold text-ink" dateTime={item.date}>{dayLabel(item.date, timezone)}</time>
++          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
++            <span>{item.sleepHours == null ? 'Sleep not recorded' : `${item.sleepHours}h sleep`}</span>
++            <span>{mood ? `${mood.face} ${mood.label}` : 'Mood not recorded'}</span>
++            {item.sleepQuality != null ? <span>Sleep quality {item.sleepQuality}/5</span> : null}
++            {item.appetite ? <span>Appetite: {item.appetite}</span> : null}
++            {item.medsTaken != null ? <span>Medication: {item.medsTaken ? 'taken' : 'not taken'}</span> : null}
++          </div>
++          {item.notes ? <p className="mt-2 whitespace-pre-wrap text-sm text-muted">{item.notes}</p> : null}
++        </div>
++        {canEdit ? (
++          <div className="flex shrink-0 gap-1">
++            <IconButton icon={Pencil} label={`Edit check-in for ${item.date}`} onClick={onEdit} />
++            <IconButton icon={Trash2} label={`Delete check-in for ${item.date}`} onClick={onDelete} />
++          </div>
++        ) : null}
++      </div>
++    </li>
++  );
++}
++
++function CheckinsInner() {
++  const { child, childId } = useChild();
++  const { user } = useAuth();
++  const [range, setRange] = useState<Range>('30');
++  const [formDate, setFormDate] = useState<string | null>(null);
++  const confirm = useConfirm();
++  const toast = useToast();
++  const { data, error, isLoading, isValidating, mutate } = useChildApi<CheckinList>(`/checkins?days=${range}`);
++  const timezone = child?.timezone || user?.timezone || 'UTC';
++  const canEdit = user?.role === 'parent' && !!child?.isOwner;
++  const today = data?.today || todayIn(timezone);
++  const days = Number(range);
++  const from = addDays(today, -(days - 1));
++  const series = useMemo(() => data?.series || [], [data?.series]);
++  const sleepSeries = series.flatMap((item) => item.sleepHours === null ? [] : [{ label: dayLabel(item.date, timezone), title: item.date, value: item.sleepHours }]);
++  const moodSeries = series.map((item) => ({ label: dayLabel(item.date, timezone), title: item.date, value: item.mood }));
++  const episodeSeries = series.map((item) => ({ label: dayLabel(item.date, timezone), value: item.episodes, title: item.date }));
++  const hasSleep = sleepSeries.length > 0;
++  const hasMood = series.some((item) => item.mood !== null);
++
++  async function remove(item: Checkin) {
++    const ok = await confirm({ title: 'Delete this check-in?', body: `The check-in from ${dayLabel(item.date, timezone)} will be removed.`, confirmLabel: 'Delete', danger: true });
++    if (!ok) return;
++    try {
++      await del(`/api/children/${childId}/checkins/${item.date}`);
++      toast('Check-in deleted');
++      await mutate();
++    } catch (e) {
++      toast(errorMessage(e), 'bad');
++    }
++  }
++
++  if (!child || !childId) return null;
++  return (
++    <div className="flex flex-col gap-6">
++      <PageHeader eyebrow="Care" title="Sleep & mood" subtitle={`Daily check-ins for ${child.name}.`}
++        actions={canEdit ? <Button icon={Plus} onClick={() => setFormDate(today)}>Add today's check-in</Button> : undefined} />
++      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
++        <Stat label="Check-ins" value={data?.summary.count ?? 0} icon={CalendarDays} />
++        <Stat label="Average sleep" value={data?.summary.avgSleep == null ? '-' : `${data.summary.avgSleep} h`} icon={Moon} tone="lilac" />
++        <Stat label="Average mood" value={data?.summary.avgMood == null ? '-' : `${data.summary.avgMood}/5`} icon={Smile} tone="sun" />
++      </div>
++      {error && !data ? <ErrorBox error={error} onRetry={() => mutate()} /> : null}
++      {isLoading && !data ? <div className="flex flex-col gap-3"><Skeleton className="h-64" /><Skeleton className="h-48" /></div> : null}
++      {data && data.items.length === 0 ? (
++        <EmptyState icon={Moon} title="No check-ins recorded yet" action={canEdit ? <Button icon={Plus} onClick={() => setFormDate(today)}>Add today's check-in</Button> : undefined}>
++          A quick daily check-in helps connect sleep and mood with the rest of the care record.
++        </EmptyState>
++      ) : null}
++      {data ? (
++        <div aria-busy={isValidating} className={cx('flex flex-col gap-6 transition-opacity', isValidating && 'opacity-60')}>
++          <Card className="p-4 sm:p-5">
++            <CardHeader title="Trends" subtitle={`Daily records from ${dayLabel(from, timezone)} onwards`} action={<RangePicker value={range} onChange={setRange} />} />
++            <div className="mt-5 grid gap-5 lg:grid-cols-2">
++              <ChartCard title="Sleep" subtitle="Hours slept each night" table={{ columns: ['Date', 'Hours'], rows: series.map((item) => [dayLabel(item.date, timezone), item.sleepHours]) }} empty={hasSleep ? false : 'No sleep amounts recorded in this period.'}>
++                <ColumnChart data={sleepSeries} unit="h" />
++              </ChartCard>
++              <ChartCard title="Mood" subtitle="Daily mood from 1 to 5" table={{ columns: ['Date', 'Mood'], rows: series.map((item) => [dayLabel(item.date, timezone), item.mood]) }} empty={hasMood ? false : 'No moods recorded in this period.'}>
++                <LineChart data={moodSeries} yMin={1} yMax={5} unit="/5" />
++              </ChartCard>
++            </div>
++            <div className="mt-5">
++              <ChartCard title="Episodes" subtitle="Episodes logged on each check-in day" table={{ columns: ['Date', 'Episodes'], rows: series.map((item) => [dayLabel(item.date, timezone), item.episodes]) }}>
++                <ColumnChart data={episodeSeries} unit="episodes" />
++              </ChartCard>
++            </div>
++          </Card>
++          {data.items.length ? (
++            <Card className="p-4 sm:p-5">
++              <CardHeader title="Daily check-ins" subtitle={`${data.items.length} recorded, newest first`} />
++              <ul className="mt-4 flex flex-col gap-3">
++                {data.items.map((item) => (
++                  <CheckinRow key={item._id} item={item} timezone={timezone} canEdit={canEdit}
++                    onEdit={() => setFormDate(item.date)} onDelete={() => remove(item)} />
++                ))}
++              </ul>
++            </Card>
++          ) : null}
++        </div>
++      ) : null}
++      {canEdit && formDate ? (
++        <CheckInForm open onClose={() => setFormDate(null)} childId={child._id} childName={child.name} date={formDate}
++          existing={data?.items.find((item) => item.date === formDate) ?? null} timezone={timezone} />
++      ) : null}
++    </div>
++  );
++}
++
++export default function CheckinsPage() {
++  return <RequireChild><CheckinsInner /></RequireChild>;
++}
+diff --git a/frontend/app/(app)/child/page.tsx b/frontend/app/(app)/child/page.tsx
+index 7b11b26..a0e8168 100644
+--- a/frontend/app/(app)/child/page.tsx
++++ b/frontend/app/(app)/child/page.tsx
+@@ -79,7 +79,7 @@ function ChildInner() {
+   const isParent = child.access.isParent;
+   const first = firstName(child.name);
+   const plan = child.calmPlan || {};
+-  const hasPlan = !!((plan.steps || []).length || (plan.helps || []).length || (plan.warningsigns || []).length || (plan.avoid || []).length || plan.safePlace);
++  const hasPlan = !!((plan.steps || []).length || (plan.helps || []).length || (plan.warningSigns || []).length || (plan.avoid || []).length || plan.safePlace);
+   
+   const refreshAll = async () => {
+     await globalMutate((k) => typeof k === 'string' && k.startsWith(`/api/children/${child._id}`));
+@@ -159,7 +159,7 @@ function ChildInner() {
+             ) : <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">No steps yet. Add a few numbered steps so anyone can follow the plan.</p>}
+             
+             <div className="grid gap-3 md:grid-cols-3">
+-              <PlanList title="Early warning signs" items={plan.warningsigns || []} icon={TriangleAlert} tone="warn" />
++              <PlanList title="Early warning signs" items={plan.warningSigns || []} icon={TriangleAlert} tone="warn" />
+               <PlanList title="What helps" items={plan.helps || []} icon={Heart} tone="good" />
+               <PlanList title="Please avoid" items={plan.avoid || []} icon={Ban} tone="bad" />
+             </div>
+diff --git a/frontend/app/(app)/children/new/page.tsx b/frontend/app/(app)/children/new/page.tsx
+index 9310884..451c28a 100644
+--- a/frontend/app/(app)/children/new/page.tsx
++++ b/frontend/app/(app)/children/new/page.tsx
+@@ -99,4 +99,3 @@ export default function NewChildPage() {
+     </div>
+   );
+ }
+-```
+diff --git a/frontend/app/(app)/dashboard/page.tsx b/frontend/app/(app)/dashboard/page.tsx
+index 25bb41e..f0d2444 100644
+--- a/frontend/app/(app)/dashboard/page.tsx
++++ b/frontend/app/(app)/dashboard/page.tsx
+@@ -10,7 +10,7 @@ import {
+ import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, ErrorBox, Meter, Skeleton, Stat, cx } from '@/components/ui/core';
+ import { useToast } from '@/components/ui/overlay';
+ import { RequireChild, useShell } from '@/components/shell/app-shell';
+-import { CheckinForm } from '@/components/care/checkin-form';
++import { CheckInForm } from '@/components/care/checkin-form';
+ import { useAuth } from '@/lib/auth';
+ import { useChild } from '@/lib/child';
+ import { LIVE, useChildApi } from '@/lib/hooks';
+@@ -99,7 +99,7 @@ function DashboardInner() {
+           {checkin ? (
+             <div className="grid grid-cols-2 gap-4">
+               <Stat label="Sleep" value={checkin.sleepHours ? `${checkin.sleepHours} hrs` : '-'} />
+-              <Stat label="Mood" value={checkin.mood ? MOODS.find(m => m.value === checkin.mood)?.label : '-'} />
++              <Stat label="Mood" value={checkin.mood ? MOODS[checkin.mood]?.label : '-'} />
+             </div>
+           ) : (
+             <p className="text-sm text-muted">A quick check-in helps spot patterns.</p>
+@@ -146,7 +146,7 @@ function DashboardInner() {
+         </Card>
+       </div>
+ 
+-      {showCheckin && <CheckinForm open={showCheckin} onClose={() => setShowCheckin(false)} childId={child._id} date={data.today.date} existing={checkin} onSaved={() => mutate()} />}
++      {showCheckin && <CheckInForm open={showCheckin} onClose={() => setShowCheckin(false)} childId={child._id} date={data.today.date} existing={checkin} onSaved={() => mutate()} />}
+     </div>
+   );
+ }
+diff --git a/frontend/app/(app)/insights/page.tsx b/frontend/app/(app)/insights/page.tsx
+index 36260bf..00eac3e 100644
+--- a/frontend/app/(app)/insights/page.tsx
++++ b/frontend/app/(app)/insights/page.tsx
+@@ -25,7 +25,7 @@ function InsightsInner() {
+ 
+   const findings = data?.findings || [];
+   const ai = data?.ai || { available: false, enabled: false };
+-  const isParent = child.access.isParent;
++  const isParent = child.isOwner;
+ 
+   return (
+     <div className="flex flex-col gap-6">
+diff --git a/frontend/components/team/calm-plan-editor.tsx b/frontend/components/team/calm-plan-editor.tsx
+index 614d7b2..01931b7 100644
+--- a/frontend/components/team/calm-plan-editor.tsx
++++ b/frontend/components/team/calm-plan-editor.tsx
+@@ -1,6 +1,7 @@
+ 'use client';
+ import { useState } from 'react';
+-import { Button, Card, CardHeader, ListEditor } from '@/components/ui/core';
++import { Button, Card, CardHeader } from '@/components/ui/core';
++import { ListEditor } from '@/components/ui/form';
+ import { Field, Input, Textarea } from '@/components/ui/form';
+ import { Modal, useToast } from '@/components/ui/overlay';
+ import { errorMessage, put } from '@/lib/api';
+diff --git a/frontend/components/team/child-fields.tsx b/frontend/components/team/child-fields.tsx
+index 3fd763c..ff674bb 100644
+--- a/frontend/components/team/child-fields.tsx
++++ b/frontend/components/team/child-fields.tsx
+@@ -1,6 +1,7 @@
+ 'use client';
+ import { useId, useState } from 'react';
+-import { Button, ChipPicker, Spinner } from '@/components/ui/core';
++import { Button, Spinner } from '@/components/ui/core';
++import { ChipPicker } from '@/components/ui/form';
+ import { Field, Input, Select, Textarea } from '@/components/ui/form';
+ import { Modal, useToast } from '@/components/ui/overlay';
+ import { errorMessage, patch } from '@/lib/api';
+diff --git a/frontend/components/ui/core.tsx b/frontend/components/ui/core.tsx
+index c6a6731..80db24d 100644
+--- a/frontend/components/ui/core.tsx
++++ b/frontend/components/ui/core.tsx
+@@ -220,5 +220,3 @@ export function Skeleton({ className }: { className?: string }) {
+     <div aria-hidden className={cx('animate-pulse rounded-2xl bg-line-soft', className)} />
+   );
+ }
+-
+-frontend/components/team/timezone-select.tsx
+diff --git a/frontend/package-lock.json b/frontend/package-lock.json
+index 90feb03..0d4b151 100644
+--- a/frontend/package-lock.json
++++ b/frontend/package-lock.json
+@@ -9,7 +9,7 @@
+       "version": "1.0.0",
+       "dependencies": {
+         "clsx": "^2.1.0",
+-        "lucide-react": "^0.300.0",
++        "lucide-react": "^0.468.0",
+         "neuroai": "file:..",
+         "next": "^14.2.25",
+         "react": "^18.3.1",
+@@ -4079,10 +4079,12 @@
+       "license": "ISC"
+     },
+     "node_modules/lucide-react": {
+-      "version": "0.300.0",
++      "version": "0.468.0",
++      "resolved": "https://registry.npmjs.org/lucide-react/-/lucide-react-0.468.0.tgz",
++      "integrity": "sha512-6koYRhnM2N0GGZIdXzSeiNwguv1gt/FAjZOiPl76roBi3xKEXa4WmfpxgQwTTL4KipXjefrnf3oV4IsYhi4JFA==",
+       "license": "ISC",
+       "peerDependencies": {
+-        "react": "^16.5.1 || ^17.0.0 || ^18.0.0"
++        "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0-rc"
+       }
+     },
+     "node_modules/math-intrinsics": {
+diff --git a/frontend/package.json b/frontend/package.json
+index c75a3f6..c23eabc 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -11,7 +11,7 @@
+   },
+   "dependencies": {
+     "clsx": "^2.1.0",
+-    "lucide-react": "^0.300.0",
++    "lucide-react": "^0.468.0",
+     "neuroai": "file:..",
+     "next": "^14.2.25",
+     "react": "^18.3.1",
+diff --git a/frontend/tsconfig.json b/frontend/tsconfig.json
+index 0da1ae6..7734054 100644
+--- a/frontend/tsconfig.json
++++ b/frontend/tsconfig.json
+@@ -13,6 +13,8 @@
+     "isolatedModules": true,
+     "jsx": "preserve",
+     "incremental": true,
++    "baseUrl": ".",
++    "paths": { "@/*": ["./*"] },
+     "plugins": [{ "name": "next" }]
+   },
+   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+-- 
+2.43.0
+

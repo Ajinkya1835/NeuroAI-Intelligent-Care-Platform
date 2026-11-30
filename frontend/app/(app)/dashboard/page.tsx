@@ -10,7 +10,7 @@ import {
 import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, ErrorBox, Meter, Skeleton, Stat, cx } from '@/components/ui/core';
 import { useToast } from '@/components/ui/overlay';
 import { RequireChild, useShell } from '@/components/shell/app-shell';
-import { CheckinForm } from '@/components/care/checkin-form';
+import { CheckInForm } from '@/components/care/checkin-form';
 import { useAuth } from '@/lib/auth';
 import { useChild } from '@/lib/child';
 import { LIVE, useChildApi } from '@/lib/hooks';
@@ -99,7 +99,7 @@ function DashboardInner() {
           {checkin ? (
             <div className="grid grid-cols-2 gap-4">
               <Stat label="Sleep" value={checkin.sleepHours ? `${checkin.sleepHours} hrs` : '-'} />
-              <Stat label="Mood" value={checkin.mood ? MOODS.find(m => m.value === checkin.mood)?.label : '-'} />
+              <Stat label="Mood" value={checkin.mood ? MOODS[checkin.mood]?.label : '-'} />
             </div>
           ) : (
             <p className="text-sm text-muted">A quick check-in helps spot patterns.</p>
@@ -146,7 +146,7 @@ function DashboardInner() {
         </Card>
       </div>
 
-      {showCheckin && <CheckinForm open={showCheckin} onClose={() => setShowCheckin(false)} childId={child._id} date={data.today.date} existing={checkin} onSaved={() => mutate()} />}
+      {showCheckin && <CheckInForm open={showCheckin} onClose={() => setShowCheckin(false)} childId={child._id} date={data.today.date} existing={checkin} onSaved={() => mutate()} />}
     </div>
   );
 }

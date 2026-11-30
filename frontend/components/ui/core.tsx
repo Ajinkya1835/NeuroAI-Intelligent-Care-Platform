@@ -220,5 +220,3 @@ export function Skeleton({ className }: { className?: string }) {
     <div aria-hidden className={cx('animate-pulse rounded-2xl bg-line-soft', className)} />
   );
 }
-
-frontend/components/team/timezone-select.tsx

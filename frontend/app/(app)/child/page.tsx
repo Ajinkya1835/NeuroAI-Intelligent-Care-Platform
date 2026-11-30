@@ -79,7 +79,7 @@ function ChildInner() {
   const isParent = child.access.isParent;
   const first = firstName(child.name);
   const plan = child.calmPlan || {};
-  const hasPlan = !!((plan.steps || []).length || (plan.helps || []).length || (plan.warningsigns || []).length || (plan.avoid || []).length || plan.safePlace);
+  const hasPlan = !!((plan.steps || []).length || (plan.helps || []).length || (plan.warningSigns || []).length || (plan.avoid || []).length || plan.safePlace);
   
   const refreshAll = async () => {
     await globalMutate((k) => typeof k === 'string' && k.startsWith(`/api/children/${child._id}`));
@@ -159,7 +159,7 @@ function ChildInner() {
             ) : <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">No steps yet. Add a few numbered steps so anyone can follow the plan.</p>}
             
             <div className="grid gap-3 md:grid-cols-3">
-              <PlanList title="Early warning signs" items={plan.warningsigns || []} icon={TriangleAlert} tone="warn" />
+              <PlanList title="Early warning signs" items={plan.warningSigns || []} icon={TriangleAlert} tone="warn" />
               <PlanList title="What helps" items={plan.helps || []} icon={Heart} tone="good" />
               <PlanList title="Please avoid" items={plan.avoid || []} icon={Ban} tone="bad" />
             </div>
