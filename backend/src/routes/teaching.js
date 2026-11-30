@@ -118,7 +118,7 @@ router.get('/children/:childId/teaching', childRoute(), async (req, res) => {
     const own = subs.filter((s) => s.moduleSlug === m.slug);
     return {
       slug: m.slug, title: m.title, area: m.area, level: m.level, ages: m.ages, summary: m.summary, order: m.order,
-      agefit: !m.ages ? 'in' : age < m.ages[0] ? 'below' : age > m.ages[1] ? 'above' : 'in',
+      ageFit: !m.ages ? 'in' : age < m.ages[0] ? 'below' : age > m.ages[1] ? 'above' : 'in',
       worksheetsTotal: progress.worksheetsTotal, worksheetsDone: progress.worksheetsDone, mastered: progress.mastered, percent: progress.percent,
       avgPercent: round0(avg(own.map((s) => s.percent))),
       status: progress.worksheetsDone === 0 ? 'not_started' : progress.mastered === progress.worksheetsTotal ? 'completed' : 'in_progress',

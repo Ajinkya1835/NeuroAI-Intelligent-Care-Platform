@@ -43,7 +43,7 @@ function TeachInner() {
   const [expandedHistory, setExpandedHistory] = useState<string | null>(null);
 
   const { data: overview, error: overviewError, isLoading: overviewLoading, mutate: mutateOverview } = useChildApi<TeachOverview>('/teaching');
-  const { data: detail, error: detailError, isLoading: detailLoading, mutate: mutateDetail } = useChildApi<ModuleDetail>(`/teaching/${slug}`);
+  const { data: detail, error: detailError, isLoading: detailLoading, mutate: mutateDetail } = useChildApi<ModuleDetail>(`/teaching/modules/${slug}`);
 
   if (!child) return null;
   const tz = child.timezone;
@@ -103,7 +103,7 @@ function TeachInner() {
                         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
                           <span>{ws.items.length} tasks</span>
                           {ws.minutes ? <span>{ws.minutes} min</span> : null}
-                          {ws.skills?.length ? <span className="flex gap-1">{ws.skills.map((s) => <Pill key={s}>{s}</Pill>)}</span> : null}
+                          {ws.skill ? <Pill>{ws.skill}</Pill> : null}
                         </div>
 
                         <div className="mt-4 border-t border-line-soft pt-3">

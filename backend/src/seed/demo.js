@@ -98,7 +98,7 @@ const ACTIVITIES = [
   { title: 'Build a block pattern', category: 'play', description: 'Build a simple repeating pattern with blocks.', minAge: 4, maxAge: 12, tags: ['blocks', 'patterns'], minutes: 10, materials: ['building blocks'], steps: ['Make a two-block pattern.', 'Invite the child to continue it.', 'Celebrate any way of taking part.'] },
 ];
 
-// Helper functions (reconstructed from context/usage)
+// Idempotent helpers keep existing demo users and records intact.
 async function ensureUser(userSpec, log) {
   let user = await M.User.findOne({ email: userSpec.email });
   if (!user) {
@@ -155,8 +155,7 @@ function wobble(d, seed) {
 }
 
 async function has(Model, query = {}) {
-  const count = await Model.countDocuments(query);
-  return count > 0;
+  return Boolean(await Model.exists(query));
 }
 
 
@@ -343,7 +342,7 @@ async function seedChildData(spec, child, parent, therapist, acts, log) {
 
   if (!(await has(M.ActivityPlan, { childId: cid }))) {
     if (spec.plan && spec.plan.length) {
-        const docs = spec.plan.filter(([t]) => acts[t]).map(([kind, t, offset = 0]) => ({ childId: cid, activityId: acts[t]._id, kind, ...(kind === 'planned' ? { date: addDays(today, offset), done: false } : {}) }));
+        const docs = spec.plan.filter(([, title]) => acts[title]).map(([kind, title, offset = 0]) => ({ childId: cid, activityId: acts[title]._id, kind, ...(kind === 'planned' ? { date: addDays(today, offset), done: false } : {}) }));
         if (docs.length) await M.ActivityPlan.insertMany(docs);
     }
   }

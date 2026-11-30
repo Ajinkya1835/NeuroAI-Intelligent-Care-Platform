@@ -7,7 +7,7 @@ import {
   Plus, ShieldAlert, ClipboardList, Sparkles, X, Send, RefreshCw, WifiOff, GraduationCap, LogOut, Target, Phone, Mail, UserCircle
 } from 'lucide-react';
 import Image from 'next/image';
-import { API, authFetch, getSession, logout, type SessionUser } from './lib/auth';
+import { API, authFetch, getSession, logout, type SessionUser } from '../lib/auth';
 import LearningHub from './components/learning/LearningHub';
 import LearningSummaryCard from './components/learning/LearningSummaryCard';
 import TeachingHub from './components/teaching/TeachingHub';

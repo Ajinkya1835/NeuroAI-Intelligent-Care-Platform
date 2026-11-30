@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSWRConfig } from 'swr';
-import { Ban, Download, Heart, Info, Lock, MapPin, Pencil, ShieldAlert, Sparkles, Trash2, TriangleAlert, Smile } from 'lucide-react';
+import { AlertTriangle, Ban, Download, Heart, Info, Lock, MapPin, Pencil, ShieldAlert, Sparkles, Trash2, Smile, type LucideIcon } from 'lucide-react';
 import { Avatar, Badge, Button, Card, CardHeader, Chips, DefinitionList, EmptyState, ErrorBox, PageHeader, Skeleton, cx } from '@/components/ui/core';
 import { Field, Input, Switch } from '@/components/ui/form';
 import { Modal, useToast } from '@/components/ui/overlay';
@@ -15,6 +15,25 @@ import { fmtDate, firstName } from '@/lib/format';
 import type { ChildDetail } from '@/lib/types';
 import { EditProfile } from '@/components/team/child-fields';
 import { CalmPlanEditor } from '@/components/team/calm-plan-editor';
+
+function PlanList({ title, items, icon: Icon, tone }: {
+  title: string; items: string[]; icon: LucideIcon; tone: 'warn' | 'good' | 'bad';
+}) {
+  if (!items.length) return null;
+  const colors = {
+    warn: 'bg-amber-50 text-amber-900',
+    good: 'bg-emerald-50 text-emerald-900',
+    bad: 'bg-rose-50 text-rose-900'
+  };
+  return (
+    <section className={`rounded-xl p-3 ${colors[tone]}`}>
+      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Icon className="size-4" />{title}</h3>
+      <ul className="list-inside list-disc space-y-1 text-sm">
+        {items.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
+      </ul>
+    </section>
+  );
+}
 
 function DeleteChild({ child, onClose }: { child: ChildDetail; onClose: () => void }) {
   const { children, refresh, setChildId } = useChild();
@@ -76,10 +95,10 @@ function ChildInner() {
     return <div className="flex flex-col gap-4"><Skeleton className="h-24" /><Skeleton className="h-56" /><Skeleton className="h-56" /></div>;
   }
   
-  const isParent = child.access.isParent;
+  const isParent = child.isOwner;
   const first = firstName(child.name);
   const plan = child.calmPlan || {};
-  const hasPlan = !!((plan.steps || []).length || (plan.helps || []).length || (plan.warningsigns || []).length || (plan.avoid || []).length || plan.safePlace);
+  const hasPlan = !!((plan.steps || []).length || (plan.helps || []).length || (plan.warningSigns || []).length || (plan.avoid || []).length || plan.safePlace);
   
   const refreshAll = async () => {
     await globalMutate((k) => typeof k === 'string' && k.startsWith(`/api/children/${child._id}`));
@@ -159,7 +178,7 @@ function ChildInner() {
             ) : <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">No steps yet. Add a few numbered steps so anyone can follow the plan.</p>}
             
             <div className="grid gap-3 md:grid-cols-3">
-              <PlanList title="Early warning signs" items={plan.warningsigns || []} icon={TriangleAlert} tone="warn" />
+              <PlanList title="Early warning signs" items={plan.warningSigns || []} icon={AlertTriangle} tone="warn" />
               <PlanList title="What helps" items={plan.helps || []} icon={Heart} tone="good" />
               <PlanList title="Please avoid" items={plan.avoid || []} icon={Ban} tone="bad" />
             </div>

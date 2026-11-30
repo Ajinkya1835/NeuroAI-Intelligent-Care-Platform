@@ -180,6 +180,7 @@ async function buildProfile(child, { days = 90, viewer } = {}) {
     .map((x) => x.updatedAt || x.ts || x.date || x.completedAt).filter(Boolean)
     .map((x) => new Date(x).getTime()).sort((a, b) => b - a)[0] || 0;
   const dataVersion = `${String(child._id)}:${new Date(child.updatedAt || 0).getTime()}:${latest}:${episodes.length}:${checkins.length}:${goals.length}`;
+  const visibleSessions = isTherapist ? sessions : sessions.map(({ privateNotes, ...session }) => session);
 
   return {
     generatedAt: new Date(),
@@ -200,8 +201,8 @@ async function buildProfile(child, { days = 90, viewer } = {}) {
     goalTotals: goalStats,
     worksheets,
     learning,
-    sessions,
-    assignments: { open: openAssignments, recentDone: assignments.filter((a) => a.status === 'done').slice(0, 5) },
+    sessions: visibleSessions,
+    assignments: { open: openAssignments, done: assignments.filter((a) => a.status === 'done').length, recentDone: assignments.filter((a) => a.status === 'done').slice(0, 5) },
     notes,
     contacts,
     milestones,

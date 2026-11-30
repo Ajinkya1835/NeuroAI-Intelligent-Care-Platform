@@ -33,7 +33,9 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   if (token) headers.set('Authorization', `Bearer ${token}`);
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, { ...init, headers });
+    const base = API_URL.replace(/\/+$/, '');
+    const suffix = base.endsWith('/api') ? path.replace(/^\/api(?=\/|$)/, '') : path;
+    res = await fetch(`${base}${suffix}`, { ...init, headers });
   } catch {
     throw new ApiError(0, 'Cannot reach the NeuroAI server. Check your connection and try again.');
   }

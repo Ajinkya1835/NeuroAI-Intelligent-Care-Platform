@@ -10,8 +10,8 @@ import { errorMessage } from '@/lib/api';
 
 const SHOW_DEMO = process.env.NODE_ENV === 'development';
 const DEMOS = [
-  { email: 'parent@example.com', label: 'Parent', who: 'Demo Parent', icon: UserRound },
-  { email: 'therapist@example.com', label: 'Therapist', who: 'Demo Therapist', icon: Stethoscope }
+  { email: 'goon@example.com', label: 'Parent', who: 'Goon Sharma', icon: UserRound },
+  { email: 'dr.ajinkya@neurocare.com', label: 'Therapist', who: 'Dr. Ajinkya', icon: Stethoscope }
 ];
 
 function LoginForm() {

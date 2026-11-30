@@ -5,7 +5,7 @@ const { Child, User, Episode, Note, Progress, Milestone, TherapySession, Assignm
 const { requireRole } = require('../middleware/auth');
 const { childRoute, teamOf } = require('../middleware/access');
 const { z, parse, text, optionalText, stringList, dayKey: dayKeySchema, HttpError, id } = require('../lib/http');
-const { ageFrom, todayKey, addDays } = require('../lib/dates');
+const { ageFrom, todayKey, addDays, dayKey } = require('../lib/dates');
 const { buildProfile, visibleNotesFilter } = require('../services/profile');
 const { analyze } = require('../services/insights');
 const { notify } = require('../services/notify');
@@ -213,3 +213,5 @@ router.get('/children/:childId/timeline', childRoute(), async (req, res) => {
   ].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, limit);
   res.json(events);
 });
+
+module.exports = router;

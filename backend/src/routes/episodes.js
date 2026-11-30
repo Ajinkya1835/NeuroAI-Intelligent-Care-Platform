@@ -6,7 +6,7 @@ const { z, parse, text, optionalText, stringList, dayKey: dayKeySchema, HttpErro
 const { addDays, startOfDay, endOfDay, todayKey } = require('../lib/dates');
 const { avg, round1, counts } = require('../lib/stats');
 const { notifyTeam } = require('../services/notify');
-const { episodesCsv } = require('../lib/export');
+const { episodesCsv } = require('../services/exports');
 
 const router = express.Router();
 
@@ -17,14 +17,14 @@ const episodeBody = z.object({
   activity: optionalText(500),
   location: optionalText(200),
   response: optionalText(500),
-  durationMinutes: z.coerce.number().int().min(0).max(1440).optional(),
-  recoveryMinutes: z.coerce.number().int().min(0).max(1440).optional(),
+  durationMinutes: z.coerce.number().int().min(0).max(1440).nullable().optional(),
+  recoveryMinutes: z.coerce.number().int().min(0).max(1440).nullable().optional(),
   behaviors: stringList(20, 100).optional(),
   calmingInterventions: stringList(20, 100).optional(),
   postEpisodeBehavior: optionalText(500),
   sensoryEnvironment: optionalText(500),
-  sleepHours: z.coerce.number().min(0).max(24).optional(),
-  hungerLevel: z.coerce.number().int().min(1).max(5).optional(),
+  sleepHours: z.coerce.number().min(0).max(24).nullable().optional(),
+  hungerLevel: optionalText(80),
   notes: optionalText(2000)
 });
 

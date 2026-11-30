@@ -1,7 +1,7 @@
 'use client';
 import { useId, useState } from 'react';
-import { Button, ChipPicker, Spinner } from '@/components/ui/core';
-import { Field, Input, Select, Textarea } from '@/components/ui/form';
+import { Button, Spinner } from '@/components/ui/core';
+import { ChipPicker, Field, Input, Select, Textarea } from '@/components/ui/form';
 import { Modal, useToast } from '@/components/ui/overlay';
 import { errorMessage, patch } from '@/lib/api';
 import { browserTimezone, todayIn } from '@/lib/format';

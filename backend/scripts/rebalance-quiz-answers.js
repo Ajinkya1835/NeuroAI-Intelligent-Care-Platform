@@ -18,7 +18,14 @@ function shuffle(q) {
 for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
   const full = path.join(dir, file);
   const m = JSON.parse(fs.readFileSync(full, 'utf8'));
-  const qs = m.chapters.flatMap((c) => [...(c.subchapters || [])].flatMap((s) => s.questions || []), ...(c.quiz || [])]);
+  const qs = m.chapters.flatMap((c) => [
+    ...(c.subchapters || []).flatMap((s) => s.questions || []),
+    ...(c.quiz || [])
+  ]);
+  if (!qs.length) {
+    console.log(`${file}: no questions, skipped`);
+    continue;
+  }
   const top = Math.max(...Object.values(qs.reduce((a, q) => ({ ...a, [q.answer]: (a[q.answer] || 0) + 1 }), {})));
   if (top / qs.length <= 0.6) { console.log(`${file}: already balanced, skipped`); continue; }
   qs.forEach(shuffle);

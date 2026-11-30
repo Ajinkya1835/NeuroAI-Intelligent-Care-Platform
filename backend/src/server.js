@@ -27,6 +27,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[startup] failed:', err.message);
+  console.error('[startup] failed:', err.stack);
   process.exit(1);
 });

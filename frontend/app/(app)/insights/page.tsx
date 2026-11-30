@@ -25,7 +25,7 @@ function InsightsInner() {
 
   const findings = data?.findings || [];
   const ai = data?.ai || { available: false, enabled: false };
-  const isParent = child.access.isParent;
+  const isParent = child.isOwner;
 
   return (
     <div className="flex flex-col gap-6">

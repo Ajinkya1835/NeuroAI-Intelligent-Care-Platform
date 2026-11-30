@@ -145,7 +145,7 @@ function ReportsInner() {
             {REPORT_CONTENTS.map((s) => <li key={s} className="flex items-start gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600" />{s}</li>)}
           </ul>
           <Field label="Time period">
-            <Segmented label="Time period" value={period} onChange={setPeriod} options={PERIODS} />
+            <Segmented<Period> label="Time period" value={period} onChange={setPeriod} options={PERIODS} />
           </Field>
           <Button className="mt-4 w-full sm:w-auto" icon={Download} loading={busy === 'pdf'} onClick={downloadPdf}>Download PDF report</Button>
         </Card>

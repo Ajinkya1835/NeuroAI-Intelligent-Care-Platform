@@ -61,7 +61,7 @@ publicRouter.post('/auth/forgot', authLimiter, async (req, res) => {
 
 publicRouter.post('/auth/reset', authLimiter, async (req, res) => {
   const body = parse(z.object({ token: z.string().regex(/^[a-f0-9]{64}$/, 'is invalid'), password }), req.body);
-  const user = await User.findOne({ resetTokenHash: sha256(body.token), resetTokenExpires: { $gt: new Date() } });
+  const user = await User.findOne({ resetTokenHash: sha256(body.token), resetTokenExpires: { $gt: new Date() } }).select('+resetTokenHash +resetTokenExpires');
   if (!user) throw new HttpError(400, 'This reset link is invalid or has expired. Please request a new one.');
   user.passwordHash = await bcrypt.hash(body.password, COST);
   user.tokenVersion = (user.tokenVersion || 0) + 1;

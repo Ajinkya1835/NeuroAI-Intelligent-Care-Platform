@@ -13,9 +13,15 @@ export const LEVELS = [
   { value: 0, label: 'Not yet' }
 ] as const;
 
-export function AttemptModal({ open, onClose, moduleSlug, worksheet, childId, childName, timezone, refresh }: {
+type AttemptModalProps = {
   open: boolean; onClose: () => void; moduleSlug: string; worksheet: Worksheet; childId: string; childName: string; timezone: string; refresh: () => Promise<unknown>;
-}) {
+};
+
+export function AttemptModal(props: AttemptModalProps) {
+  return props.open ? <AttemptModalBody key={`${props.moduleSlug}:${props.worksheet.id}`} {...props} /> : null;
+}
+
+function AttemptModalBody({ open, onClose, moduleSlug, worksheet, childId, childName, timezone, refresh }: AttemptModalProps) {
   const toast = useToast();
   const [marks, setMarks] = useState<Record<string, number>>({});
   const [engagement, setEngagement] = useState('');
@@ -79,7 +85,15 @@ export function WorksheetHistory({ childId, moduleSlug, worksheetId, tz, canDele
   const [error, setError] = useState('');
   const path = `/api/children/${childId}/teaching/submissions?moduleSlug=${encodeURIComponent(moduleSlug)}&worksheetId=${encodeURIComponent(worksheetId)}`;
   const load = async () => { try { setError(''); setItems(await api<Submission[]>(path)); } catch (e) { setError(errorMessage(e)); } };
-  useEffect(() => { let live = true; api<Submission[]>(path).then((x) => { if (live) setItems(x); }).catch((e) => { if (live) setError(errorMessage(e)); }); return () => { live = false; }; }, [path]);
+  useEffect(() => {
+    let live = true;
+    setItems(null);
+    setError('');
+    api<Submission[]>(path)
+      .then((items) => { if (live) setItems(items); })
+      .catch((e) => { if (live) setError(errorMessage(e)); });
+    return () => { live = false; };
+  }, [path]);
   if (error) return <p role="alert" className="text-sm text-rose-700">{error}</p>;
   if (!items) return <p className="text-sm text-muted">Loading attempts…</p>;
   return items.length ? <div className="flex flex-col gap-2">{items.map((s) => <SubmissionRow key={s.id} submission={s} timezone={tz} canDelete={canDelete} onChange={async () => { await refresh(); await load(); }} />)}</div> : <p className="text-sm text-muted">No attempts recorded.</p>;

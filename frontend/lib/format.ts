@@ -34,6 +34,11 @@ export function fmtDateTime(ts: string | number | Date | null | undefined, tz?: 
 }
 export const dayLabel = (key: string, _tz?: string) => new Date(`${key}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 
+export function localInput(ts: string | number | Date) {
+  const date = new Date(ts);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 export function relative(ts: string | number | Date | null | undefined) {
   if (!ts) return '';
   const diff = Date.now() - new Date(ts).getTime();

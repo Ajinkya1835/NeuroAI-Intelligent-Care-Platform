@@ -316,14 +316,15 @@ app.post('/api/ai/chat', async (req, res) => {
   }
 });
 
-require('./profile')(app);
-require('./insights')(app);
-require('./therapist')(app);
-require('./care')(app);
-require('./learning')(app);
-require('./teaching')(app);
+// require('./profile')(app);
+// require('./insights')(app);
+// require('./therapist')(app);
+// require('./care')(app);
+// require('./learning')(app);
+// require('./teaching')(app);
 
 app.listen(PORT, () => {
   console.log(`Backend on http://localhost:${PORT}`);
   console.log(OPENROUTER_API_KEY ? `OpenRouter: ${OPENROUTER_MODEL}` : 'OpenRouter: not configured (rule-based fallback)');
 });
+

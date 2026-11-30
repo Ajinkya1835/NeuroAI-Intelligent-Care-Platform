@@ -1,17 +1,18 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { KeyRound, LogOut, Save, Shield, Trash2, UserRound } from 'lucide-react';
 import { Button, Card, CardHeader, PageHeader } from '@/components/ui/core';
 import { Field, Input, Select } from '@/components/ui/form';
 import { useConfirm, useToast } from '@/components/ui/overlay';
 import { useAuth } from '@/lib/auth';
+import type { User } from '@/lib/types';
 import { del, errorMessage, patch, post } from '@/lib/api';
 
 const ZONES = ['UTC', 'Asia/Kolkata', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Australia/Sydney'];
 
 export default function SettingsPage() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -19,14 +20,24 @@ export default function SettingsPage() {
   const [timezone, setTimezone] = useState(user?.timezone || 'UTC');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const accountName = user?.name;
+  const accountTimezone = user?.timezone;
+
+  useEffect(() => {
+    if (!accountName) return;
+    setName(accountName);
+    setTimezone(accountTimezone || 'UTC');
+  }, [accountName, accountTimezone]);
 
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault(); setError(''); setBusy(true);
     try {
-      await patch('/api/auth/me', { name: name.trim(), timezone });
+      const result = await patch<{ user: User }>('/api/auth/me', { name: name.trim(), timezone });
+      updateUser(result.user);
       toast('Profile settings saved');
     } catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
@@ -35,10 +46,11 @@ export default function SettingsPage() {
   async function changePassword(e: React.FormEvent) {
     e.preventDefault(); setError('');
     if (newPassword.length < 8) { setError('Use at least 8 characters for the new password.'); return; }
+    if (newPassword !== confirmPassword) { setError('The new passwords do not match.'); return; }
     setBusy(true);
     try {
       await post('/api/auth/password', { currentPassword, newPassword });
-      setCurrentPassword(''); setNewPassword('');
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
       toast('Password changed. Please sign in again on this device.');
       await logout();
     } catch (err) { setError(errorMessage(err)); }
@@ -74,14 +86,15 @@ export default function SettingsPage() {
           <Field label="Name" htmlFor="settings-name"><Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></Field>
           <Field label="Email"><Input value={user.email} readOnly aria-readonly="true" /></Field>
           <Field label="Timezone" htmlFor="settings-timezone"><Select id="settings-timezone" value={timezone} onChange={(e) => setTimezone(e.target.value)}>{[...new Set([...ZONES, timezone])].map((z) => <option key={z} value={z}>{z}</option>)}</Select></Field>
-          <div><Button type="submit" icon={Save} loading={busy}>Save profile</Button></div>
+          <div><Button type="submit" icon={Save} loading={busy} disabled={busy}>Save profile</Button></div>
         </form>
       </Card>
       <Card><CardHeader icon={KeyRound} title="Change password" subtitle="Changing your password signs out other devices." />
         <form onSubmit={changePassword} className="flex flex-col gap-4">
           <Field label="Current password" htmlFor="current-password"><Input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required /></Field>
           <Field label="New password" htmlFor="new-password" hint="At least 8 characters."><Input id="new-password" type="password" autoComplete="new-password" minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required /></Field>
-          <div><Button type="submit" loading={busy}>Change password</Button></div>
+          <Field label="Confirm new password" htmlFor="confirm-password"><Input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required /></Field>
+          <div><Button type="submit" loading={busy} disabled={busy}>Change password</Button></div>
         </form>
       </Card>
       <Card><CardHeader icon={Shield} title="Sessions" subtitle="Revoke active sessions on other devices." />

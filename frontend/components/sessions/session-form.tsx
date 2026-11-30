@@ -79,7 +79,7 @@ export function SessionForm({ onClose, childId, childName, session, goals, timez
         </div>
 
         <Field label="Where did it happen?">
-          <div className="overflow-x-auto pb-1"><Segmented label="Session type" size="sm" value={type} onChange={setType} options={TYPE_OPTIONS} /></div>
+          <div className="overflow-x-auto pb-1"><Segmented<SessionType> label="Session type" size="sm" value={type} onChange={setType} options={TYPE_OPTIONS} /></div>
         </Field>
 
         <Field label="Goals worked on" optional hint={choices.length ? 'Tap to select. Linked goals appear on the session card.' : undefined}>

@@ -7,9 +7,11 @@ const userSchema = new Schema({
   passwordHash: { type: String, required: true },
   role: { type: String, enum: ['parent', 'therapist'], required: true },
   timezone: { type: String, default: 'UTC' },
-  tokenVersion: { type: Number, default: 0 }
+  tokenVersion: { type: Number, default: 0 },
+  lastLoginAt: Date,
+  resetTokenHash: { type: String, select: false },
+  resetTokenExpires: { type: Date, select: false }
 }, { timestamps: true });
-userSchema.index({ email: 1 }, { unique: true });
 
 const childSchema = new Schema({
   parentId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
@@ -88,6 +90,7 @@ const routineSchema = new Schema({
   steps: { type: [String], default: [] },
   days: { type: [Number], default: [0, 1, 2, 3, 4, 5, 6] },
   scheduleTime: { type: String, default: '' },
+  category: { type: String, default: '' },
   active: { type: Boolean, default: true },
   supports: { type: String, default: '' }
 }, { timestamps: true });
@@ -103,6 +106,7 @@ const routinelogSchema = new Schema({
   notes: { type: String, default: '' }
 }, { timestamps: true });
 routinelogSchema.index({ childId: 1, date: 1 });
+routinelogSchema.index({ routineId: 1, date: 1 }, { unique: true });
 
 // ---------- team ----------
 const noteSchema = new Schema({

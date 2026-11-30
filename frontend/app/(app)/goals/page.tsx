@@ -2,7 +2,7 @@
 // Goals: set and reviewed by the therapist (score out of 100), with home worksheet practice in the
 // same area shown alongside as supporting evidence. Milestones can be added by anyone on the team.
 import { useMemo, useState } from 'react';
-import { Archive, ArchiveRestore, Award, ChevronDown, ChevronUp, Flag, Info, NotebookPen, Pencil, Plus, Target, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, Award, BookOpen, ChevronDown, ChevronUp, Flag, Info, Pencil, Plus, Target, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorBox, IconButton, Meter, PageHeader, Pill, Skeleton, Stat, cx } from '@/components/ui/core';
 import { Field, Input, NumberStepper, Textarea } from '@/components/ui/form';
 import { Modal, useConfirm, useToast } from '@/components/ui/overlay';
@@ -112,7 +112,7 @@ function ReviewModalBody({ onClose, goal, refresh }: { onClose: () => void; goal
 
   return (
     <Modal open onClose={onClose} title="Add a progress review" description={goal.title}
-      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button icon={NotebookPen} loading={saving} onClick={save}>Save
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button icon={BookOpen} loading={saving} onClick={save}>Save
 review</Button></>}>
       <div className="flex flex-col gap-5">
         <Field label="Score today (0-100)" htmlFor="review-score" hint={`Target ${goal.targetScore}. Last review: ${goal.currentScore === null
@@ -203,7 +203,7 @@ function GoalCard({ goal, tz, isTherapist, onReview, onEdit, onArchive, onDelete
         </div>
         {isTherapist ? (
           <div className="flex items-center gap-1">
-            {goal.status !== 'archived' ? <Button size="sm" icon={NotebookPen} onClick={onReview}>Add review</Button> : null}
+            {goal.status !== 'archived' ? <Button size="sm" icon={BookOpen} onClick={onReview}>Add review</Button> : null}
             <IconButton icon={Pencil} label={`Edit goal: ${goal.title}`} onClick={onEdit} />
             <IconButton icon={goal.status === 'archived' ? ArchiveRestore : Archive} label={goal.status === 'archived' ? `Restore goal: ${goal.title}` : `Archive goal: ${goal.title}`} onClick={onArchive} />
             <IconButton icon={Trash2} label={`Delete goal: ${goal.title}`} onClick={onDelete} className="hover:bg-rose-50 hover:text-rose-700"
@@ -344,7 +344,7 @@ practice: they show your effort but do not change the score.</p>
             <Stat label="Goals in progress" value={live.filter((g) => g.status === 'active').length} icon={Target} />
             <Stat label="Goals reached" value={live.filter((g) => g.status === 'achieved').length} icon={Award} tone="sun" hint={live.length ?
 `of ${live.length} goals` : undefined} />
-            <Stat label="Last review" value={lastReview ? fmtDate(lastReview, tz) : '-'} icon={NotebookPen} tone="lilac" hint={lastReview ?
+            <Stat label="Last review" value={lastReview ? fmtDate(lastReview, tz) : '-'} icon={BookOpen} tone="lilac" hint={lastReview ?
 relative(lastReview) : 'no reviews yet'} />
           </div>
 

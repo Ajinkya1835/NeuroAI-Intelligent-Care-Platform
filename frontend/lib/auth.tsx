@@ -1,77 +1,96 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, onUnauthorized, post, readSession, writeSession } from './api';
-import type { Role, User } from './types';
+import { post, readSession, writeSession, API_URL } from './api';
 
-interface AuthState {
-  user: User | null;
-  ready: boolean;
-  login: (email: string, password: string) => Promise<User>;
-  register: (data: { name: string; email: string; password: string; role: Role; timezone: string }) => Promise<User>;
-  setSession: (token: string, user: User) => void;
-  updateUser: (user: User) => void;
-  logout: (opts?: { everywhere?: boolean }) => Promise<void>;
-}
+// --- Types ---
+export type SessionUser = { id: string; name: string; email: string; role: 'parent' | 'therapist'; };
+export type Session = { user: SessionUser; token: string };
 
-const AuthContext = createContext<AuthState | null>(null);
+// Export API for page.tsx compatibility
+export const API = API_URL;
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [ready, setReady] = useState(false);
+// --- Context for useAuth (used by login page) ---
+type AuthContextType = {
+  user: SessionUser | null;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => void;
+  loading: boolean;
+};
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    const s = readSession();
-    if (!s) { setReady(true); return; }
-    setUser(s.user);
-    setReady(true);
-    // refresh the profile in the background; a 401 clears the session via onUnauthorized
-    api<{ user: User }>('/api/auth/me').then((r) => { writeSession({ token: s.token, user: r.user }); setUser(r.user); }).catch(() => {});
+    const session = readSession();
+    if (session && session.user) {
+      setUser(session.user);
+    }
+    setLoading(false);
   }, []);
 
-  useEffect(() => onUnauthorized(() => {
+  const login = async (email: string, password: string) => {
+    try {
+      // Call the backend login endpoint
+      const response = await post<Session>('/api/auth/login', { email, password });
+      writeSession(response);
+      setUser(response.user);
+      router.push('/');
+    } catch (error) {
+      console.error('Login failed', error);
+      throw error;
+    }
+  };
+
+  const logoutAction = () => {
     writeSession(null);
     setUser(null);
-    if (!window.location.pathname.startsWith('/login')) router.replace('/login?expired=1');
-  }), [router]);
+    router.push('/login');
+  };
 
-  const setSession = useCallback((token: string, u: User) => { writeSession({ token, user: u }); setUser(u); }, []);
-
-  const login = useCallback(async (email: string, password: string) => {
-    const r = await post<{ token: string; user: User }>('/api/auth/login', { email, password });
-    setSession(r.token, r.user);
-    return r.user;
-  }, [setSession]);
-
-  const register = useCallback(async (data: { name: string; email: string; password: string; role: Role; timezone: string }) => {
-    const r = await post<{ token: string; user: User }>('/api/auth/register', data);
-    setSession(r.token, r.user);
-    return r.user;
-  }, [setSession]);
-
-  const updateUser = useCallback((u: User) => {
-    const s = readSession();
-    if (s) writeSession({ token: s.token, user: u });
-    setUser(u);
-  }, []);
-
-  const logout = useCallback(async (opts?: { everywhere?: boolean }) => {
-    if (opts?.everywhere) { try { await post('/api/auth/logout-all'); } catch { /* signing out anyway */ } }
-    writeSession(null);
-    try { window.localStorage.removeItem('neuroai.activeChild'); } catch { /* ignore */ }
-    setUser(null);
-    router.replace('/login');
-  }, [router]);
-
-  const value = useMemo(() => ({ user, ready, login, register, setSession, updateUser, logout }), [user, ready, login, register, setSession, updateUser, logout]);
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, login, logout: logoutAction, loading }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
-  return ctx;
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
 }
 
-export const homeFor = (role: Role | undefined) => (role === 'therapist' ? '/caseload' : '/dashboard');
+// --- Standalone functions (used by page.tsx) ---
+export function getSession(): Session | null {
+  return readSession();
+}
+
+export function saveSession(session: Session | null) {
+  writeSession(session);
+}
+
+export function logout() {
+  writeSession(null);
+  if (typeof window !== 'undefined') {
+    window.location.href = '/login';
+  }
+}
+
+export async function authFetch(path: string, init?: RequestInit) {
+  const token = readSession()?.token;
+  return fetch(API + path, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init?.headers || {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+}
