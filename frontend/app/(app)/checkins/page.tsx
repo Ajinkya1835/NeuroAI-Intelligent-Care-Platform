@@ -151,3 +151,5 @@ function CheckinsInner() {
 
 export default function CheckinsPage() {
   return <RequireChild><CheckinsInner /></RequireChild>;
+}  
+ 
