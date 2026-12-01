@@ -1,3 +1,5 @@
+import type { User } from './types';
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 export class ApiError extends Error {
@@ -9,14 +11,14 @@ export class ApiError extends Error {
   }
 }
 
-export function readSession(): { token: string; user: any } | null {
+export function readSession(): { token: string; user: User } | null {
   try {
     const raw = window.localStorage.getItem('neuroai.session');
-    return raw ? JSON.parse(raw) : null;
+    return raw ? (JSON.parse(raw) as { token: string; user: User }) : null;
   } catch { return null; }
 }
 
-export function writeSession(session: { token: string; user: any } | null) {
+export function writeSession(session: { token: string; user: User } | null) {
   try {
     if (session) window.localStorage.setItem('neuroai.session', JSON.stringify(session));
     else window.localStorage.removeItem('neuroai.session');
@@ -33,7 +35,9 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   if (token) headers.set('Authorization', `Bearer ${token}`);
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, { ...init, headers });
+    const base = API_URL.replace(/\/+$/, '');
+    const suffix = base.endsWith('/api') ? path.replace(/^\/api(?=\/|$)/, '') : path;
+    res = await fetch(`${base}${suffix}`, { ...init, headers });
   } catch {
     throw new ApiError(0, 'Cannot reach the NeuroAI server. Check your connection and try again.');
   }

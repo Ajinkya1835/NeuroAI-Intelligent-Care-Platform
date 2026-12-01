@@ -1,11 +1,10 @@
 // Children, care team, calm plan, AI consent, timeline, dashboard overview and data export.
-const express = require('express');
 const config = require('../config');
 const { Child, User, Episode, Note, Progress, Milestone, TherapySession, Assignment, DailyCheckin } = require('../models');
 const { requireRole } = require('../middleware/auth');
 const { childRoute, teamOf } = require('../middleware/access');
-const { z, parse, text, optionalText, stringList, dayKey: dayKeySchema, HttpError, id } = require('../lib/http');
-const { ageFrom, todayKey, addDays } = require('../lib/dates');
+const { z, parse, text, optionalText, stringList, dayKey: dayKeySchema, HttpError, id, createRouter } = require('../lib/http');
+const { ageFrom, todayKey, addDays, dayKey } = require('../lib/dates');
 const { buildProfile, visibleNotesFilter } = require('../services/profile');
 const { analyze } = require('../services/insights');
 const { notify } = require('../services/notify');
@@ -13,7 +12,7 @@ const { deleteChildren } = require('../services/childData');
 const { childExport } = require('../services/exports');
 const ai = require('../services/ai');
 
-const router = express.Router();
+const router = createRouter();
 
 const childBody = z.object({
   name: text(80, 2),
@@ -124,7 +123,7 @@ router.patch('/children/:childId', childRoute({ parentOnly: true }), async (req,
 router.delete('/children/:childId', childRoute({ parentOnly: true }), async (req, res) => {
   const { confirmName } = parse(z.object({ confirmName: z.string().trim().max(80) }), req.body);
   if (confirmName.toLowerCase() !== req.child.name.trim().toLowerCase()) throw new HttpError(400, `Type the child's name ("${req.child.name}") to confirm.`);
-  await deleteChildren(req.child._id);
+  await deleteChildren([req.child._id]);
   res.json({ ok: true });
 });
 
@@ -145,11 +144,13 @@ router.put('/children/:childId/calm-plan', childRoute(), async (req, res) => {
 });
 
 // ---------- AI consent (parent only) ----------
-router.post('/children/:childId/ai', childRoute({ parentOnly: true }), async (req, res) => {
+const setAiConsent = async (req, res) => {
   const { enabled } = parse(z.object({ enabled: z.boolean() }), req.body);
   await Child.updateOne({ _id: req.child._id }, { $set: { aiEnabled: enabled } });
   res.json({ aiEnabled: enabled, aiAvailable: ai.available() });
-});
+};
+router.put('/children/:childId/ai', childRoute({ parentOnly: true }), setAiConsent);
+router.post('/children/:childId/ai', childRoute({ parentOnly: true }), setAiConsent);
 
 // ---------- care team ----------
 router.get('/children/:childId/team', childRoute(), async (req, res) => {
@@ -213,3 +214,5 @@ router.get('/children/:childId/timeline', childRoute(), async (req, res) => {
   ].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, limit);
   res.json(events);
 });
+
+module.exports = router;

@@ -94,9 +94,9 @@ export function CardHeader({ icon: Icon, title, subtitle, action, className }: {
   );
 }
 
-type BadgeTone = 'brand' | 'good' | 'warn' | 'bad' | 'neutral' | 'sun' | 'peach' | 'lilac';
+type BadgeTone = 'brand' | 'info' | 'good' | 'warn' | 'bad' | 'neutral' | 'sun' | 'peach' | 'lilac';
 const BADGE_TONES: Record<BadgeTone, string> = {
-  brand: 'bg-brand-50 text-brand-700', good: 'bg-emerald-50 text-emerald-800', warn: 'bg-amber-50 text-amber-800',
+  brand: 'bg-brand-50 text-brand-700', info: 'bg-brand-50 text-brand-700', good: 'bg-emerald-50 text-emerald-800', warn: 'bg-amber-50 text-amber-800',
   bad: 'bg-rose-50 text-rose-800', neutral: 'bg-canvas text-ink-2', sun: 'bg-sun-50 text-amber-800',
   peach: 'bg-peach-50 text-orange-800', lilac: 'bg-lilac-50 text-violet-800'
 };
@@ -186,9 +186,9 @@ export function Tabs<T extends string>({ value, onChange, tabs }: {
   );
 }
 
-export function EmptyState({ icon: Icon, title, description, action, children }: { icon?: LucideIcon; title: string; description?: React.ReactNode; action?: React.ReactNode; children?: React.ReactNode }) {
+export function EmptyState({ icon: Icon, title, description, action, children, className }: { icon?: LucideIcon; title: string; description?: React.ReactNode; action?: React.ReactNode; children?: React.ReactNode; className?: string }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-center">
+    <div className={cx('flex flex-col items-center rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-center', className)}>
       {Icon ? <Icon className="size-10 text-brand-300" aria-hidden /> : null}
       <h2 className="mt-3 text-lg font-semibold text-ink">{title}</h2>
       {description || children ? <div className="mt-1 max-w-lg text-sm leading-relaxed text-ink-2">{description || children}</div> : null}
@@ -221,4 +221,3 @@ export function Skeleton({ className }: { className?: string }) {
   );
 }
 
-frontend/components/team/timezone-select.tsx

@@ -3,16 +3,17 @@ const { Child, RoutineLog } = models;
 const { deleteUpload } = require('../db');
 
 async function deleteChildren(ids) {
-  if (!ids.length) return { children: 0 };
-  const routines = await models.Routine.find({ childId: { $in: ids } }).select('_id').lean();
-  const submissions = await models.TeachingSubmission.find({ childId: { $in: ids } }).select('fileId').lean();
+  const list = Array.isArray(ids) ? ids : ids ? [ids] : [];
+  if (!list.length) return { children: 0 };
+  const routines = await models.Routine.find({ childId: { $in: list } }).select('_id').lean();
+  const submissions = await models.TeachingSubmission.find({ childId: { $in: list } }).select('fileId').lean();
   for (const t of submissions) if (t.fileId) await deleteUpload(t.fileId);
-  await RoutineLog.deleteMany({ $or: [{ routineId: { $in: routines.map((r) => r._id) } }, { childId: { $in: ids } }] });
+  await RoutineLog.deleteMany({ $or: [{ routineId: { $in: routines.map((r) => r._id) } }, { childId: { $in: list } }] });
   for (const name of models.CHILD_COLLECTIONS) {
     if (name === 'RoutineLog') continue;
-    await models[name].deleteMany({ childId: { $in: ids } });
+    await models[name].deleteMany({ childId: { $in: list } });
   }
-  const res = await Child.deleteMany({ _id: { $in: ids } });
+  const res = await Child.deleteMany({ _id: { $in: list } });
   return { children: res.deletedCount || 0 };
 }
 

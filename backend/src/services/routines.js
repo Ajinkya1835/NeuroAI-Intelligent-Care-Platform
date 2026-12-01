@@ -4,11 +4,11 @@ const { avg } = require('../lib/stats');
 
 /** The full routine schedule and history for the current week, used by the UI. */
 async function routineWeek(child) {
-  const routines = await Routine.find({ childId: child._id, active: true }).sort({ scheduleTime: 1, title: 1 }).lean();
+  const routines = await Routine.find({ childId: child._id }).sort({ scheduleTime: 1, title: 1 }).lean();
   if (!routines.length) return { date: todayKey(child.timezone), items: [], today: { total: 0, done: 0 }, adherencePct: null, bestStreak: 0, needsAttention: [], mostSkipped: null };
 
-  const days = lastDays(14, child.timezone).reverse();
-  const logs = await RoutineLog.find({ routineId: { $in: routines.map((r) => r._id) }, date: { $gte: days[0] } }).lean();
+  const days = lastDays(14, child.timezone);
+  const logs = await RoutineLog.find({ routineId: { $in: routines.map((r) => r._id) }, date: { $gte: days[days.length - 1] } }).lean();
   const logsByRoutine = {};
   logs.forEach((l) => {
     if (!logsByRoutine[l.routineId]) logsByRoutine[l.routineId] = {};
@@ -23,7 +23,7 @@ async function routineWeek(child) {
       return { date: d, scheduled, status };
     });
 
-    const week = grid.slice(-7);
+    const week = grid.slice(0, 7);
     const done = week.filter((g) => g.status === 'completed').length;
     const tracked = week.filter((g) => g.status === 'completed' || g.status === 'skipped').length;
     

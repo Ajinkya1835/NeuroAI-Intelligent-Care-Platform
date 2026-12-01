@@ -2,16 +2,16 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowRight, LogIn, UserRound, Stethoscope } from 'lucide-react';
+import { LogIn, UserRound, Stethoscope } from 'lucide-react';
 import { Button } from '@/components/ui/core';
 import { TextField } from '@/components/ui/form';
-import { useAuth, homeFor } from '@/lib/auth';
+import { homeFor, useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/api';
 
 const SHOW_DEMO = process.env.NODE_ENV === 'development';
 const DEMOS = [
-  { email: 'parent@example.com', label: 'Parent', who: 'Demo Parent', icon: UserRound },
-  { email: 'therapist@example.com', label: 'Therapist', who: 'Demo Therapist', icon: Stethoscope }
+  { email: 'goon@example.com', label: 'Parent', who: 'Goon Sharma', icon: UserRound },
+  { email: 'dr.ajinkya@neurocare.com', label: 'Therapist', who: 'Dr. Ajinkya', icon: Stethoscope }
 ];
 
 function LoginForm() {
@@ -23,6 +23,8 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const expired = params.get('expired');
+  const nextParam = params.get('next');
+  const nextPath = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
 
   async function submit(e: React.FormEvent | undefined, override?: { email: string; password: string }) {
     if (e) e.preventDefault();
@@ -31,7 +33,7 @@ function LoginForm() {
     setBusy(true); setError('');
     try {
       const u = await login(creds.email, creds.password);
-      router.replace(homeFor(u.role));
+      router.replace(nextPath || homeFor(u.role));
     } catch (err) {
       setError(errorMessage(err));
     } finally {

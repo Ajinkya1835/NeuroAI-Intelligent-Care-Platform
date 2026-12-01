@@ -1,6 +1,28 @@
 // HTTP error type + request validation with zod.
 const { z } = require('zod');
+const express = require('express');
 const { DAY_RE } = require('./dates');
+
+function asyncHandler(fn) {
+  if (typeof fn !== 'function' || fn.length > 3) return fn;
+  return function wrapped(req, res, next) {
+    try {
+      Promise.resolve(fn(req, res, next)).catch(next);
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+/** Express Router whose handlers automatically forward async rejections to next(err). */
+function createRouter() {
+  const router = express.Router();
+  for (const method of ['use', 'all', 'get', 'post', 'put', 'patch', 'delete']) {
+    const orig = router[method].bind(router);
+    router[method] = (...args) => orig(...args.map((a) => (typeof a === 'function' ? asyncHandler(a) : a)));
+  }
+  return router;
+}
 
 class HttpError extends Error {
   constructor(status, message, extra) {
@@ -43,4 +65,4 @@ const id = (value, label = 'id') => {
   return r.data;
 };
 
-module.exports = { z, HttpError, badRequest, forbidden, notFound, objectId, dayKey, text, optionalText, stringList, parse, id };
+module.exports = { z, HttpError, badRequest, forbidden, notFound, objectId, dayKey, text, optionalText, stringList, parse, id, asyncHandler, createRouter };

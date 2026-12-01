@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, CalendarCheck, Lock, Moon, ShieldAlert, UserPlus, Users } from 'lucide-react';
-import { Button, Card, PageHeader, Spinner } from '@/components/ui/core';
+import { ArrowLeft, CalendarCheck, Moon, ShieldAlert, UserPlus, Users } from 'lucide-react';
+import { Button, Card, PageHeader } from '@/components/ui/core';
 import { useToast } from '@/components/ui/overlay';
 import { ChildFields, draftBody, emptyDraft, validateDraft, type ChildDraft, type DraftErrors } from '@/components/team/child-fields';
 import { useAuth } from '@/lib/auth';
@@ -99,4 +99,3 @@ export default function NewChildPage() {
     </div>
   );
 }
-```

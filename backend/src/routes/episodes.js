@@ -1,14 +1,13 @@
 // Episodes: logging, viewing, editing, and deleting meltdowns/shutdowns.
-const express = require('express');
 const { Episode } = require('../models');
 const { childRoute, loadOwned } = require('../middleware/access');
-const { z, parse, text, optionalText, stringList, dayKey: dayKeySchema, HttpError } = require('../lib/http');
+const { z, parse, text, optionalText, stringList, dayKey: dayKeySchema, HttpError, createRouter } = require('../lib/http');
 const { addDays, startOfDay, endOfDay, todayKey } = require('../lib/dates');
 const { avg, round1, counts } = require('../lib/stats');
 const { notifyTeam } = require('../services/notify');
-const { episodesCsv } = require('../lib/export');
+const { episodesCsv } = require('../services/exports');
 
-const router = express.Router();
+const router = createRouter();
 
 const episodeBody = z.object({
   ts: z.coerce.date().optional(),
@@ -17,14 +16,14 @@ const episodeBody = z.object({
   activity: optionalText(500),
   location: optionalText(200),
   response: optionalText(500),
-  durationMinutes: z.coerce.number().int().min(0).max(1440).optional(),
-  recoveryMinutes: z.coerce.number().int().min(0).max(1440).optional(),
+  durationMinutes: z.coerce.number().int().min(0).max(1440).nullable().optional(),
+  recoveryMinutes: z.coerce.number().int().min(0).max(1440).nullable().optional(),
   behaviors: stringList(20, 100).optional(),
   calmingInterventions: stringList(20, 100).optional(),
   postEpisodeBehavior: optionalText(500),
   sensoryEnvironment: optionalText(500),
-  sleepHours: z.coerce.number().min(0).max(24).optional(),
-  hungerLevel: z.coerce.number().int().min(1).max(5).optional(),
+  sleepHours: z.coerce.number().min(0).max(24).nullable().optional(),
+  hungerLevel: optionalText(80),
   notes: optionalText(2000)
 });
 

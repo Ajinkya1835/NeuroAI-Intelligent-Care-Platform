@@ -1,8 +1,8 @@
 'use client';
 import { useId, useState } from 'react';
-import { Button, ChipPicker, Spinner } from '@/components/ui/core';
-import { Field, Input, Select, Textarea } from '@/components/ui/form';
-import { Modal, useToast } from '@/components/ui/overlay';
+import { Button } from '@/components/ui/core';
+import { ChipPicker, Field, Input, Select, Textarea } from '@/components/ui/form';
+import { Modal } from '@/components/ui/overlay';
 import { errorMessage, patch } from '@/lib/api';
 import { browserTimezone, todayIn } from '@/lib/format';
 import type { ChildDetail } from '@/lib/types';
@@ -37,7 +37,6 @@ function TimezoneSelect({ id, value, onChange }: { id: string; value: string; on
 }
 
 export function EditProfile({ child, onClose, onSaved }: { child: ChildDetail; onClose: () => void; onSaved: () => void }) {
-  const toast = useToast();
   const [draft, setDraft] = useState<ChildDraft>(() => ({
     ...emptyDraft(child.timezone || browserTimezone()), name: child.name, dob: String(child.dob || '').slice(0, 10),
     pronouns: child.pronouns || '', communication: child.communication || '', notes: child.notes || '',

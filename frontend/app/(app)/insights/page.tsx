@@ -6,14 +6,14 @@ import { RequireChild } from '@/components/shell/app-shell';
 import { useChild } from '@/lib/child';
 import { useChildApi } from '@/lib/hooks';
 import { firstName } from '@/lib/format';
-import type { InsightsResponse, Finding } from '@/lib/types';
+import type { InsightsResponse } from '@/lib/types';
 import { FindingGroups } from '@/components/understand/finding-groups';
 import { SummarySection } from '@/components/understand/summary-section';
 import { AssistantChat } from '@/components/understand/assistant-chat';
 
 function InsightsInner() {
   const { child } = useChild();
-  const [days, setDays] = useState(30);
+  const [days] = useState(30);
   
   // Fetch the full insights payload (findings + stats + AI availability)
   const { data, error, isLoading, isValidating, mutate } = useChildApi<InsightsResponse>(`/insights?days=${days}`);
@@ -25,7 +25,7 @@ function InsightsInner() {
 
   const findings = data?.findings || [];
   const ai = data?.ai || { available: false, enabled: false };
-  const isParent = child.access.isParent;
+  const isParent = child.isOwner;
 
   return (
     <div className="flex flex-col gap-6">

@@ -1,21 +1,19 @@
 'use client';
 // Today: everything a parent (or therapist) needs at a glance, from one API call.
 import { useState } from 'react';
-import Link from 'next/link';
 import { useSWRConfig } from 'swr';
 import {
-  Activity, ArrowRight, CalendarCheck, Check, ClipboardCheck, Lightbulb, MessageSquareText, Moon, Plus, ShieldAlert, Sparkles, Stethoscope,
-  Target, TrendingDown, TrendingUp
+  Activity, CalendarCheck, Check, Lightbulb, Moon, Sparkles, TrendingDown, TrendingUp
 } from 'lucide-react';
-import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, ErrorBox, Meter, Skeleton, Stat, cx } from '@/components/ui/core';
+import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, ErrorBox, Skeleton, Stat, cx } from '@/components/ui/core';
 import { useToast } from '@/components/ui/overlay';
 import { RequireChild, useShell } from '@/components/shell/app-shell';
-import { CheckinForm } from '@/components/care/checkin-form';
+import { CheckInForm } from '@/components/care/checkin-form';
 import { useAuth } from '@/lib/auth';
 import { useChild } from '@/lib/child';
-import { LIVE, useChildApi } from '@/lib/hooks';
+import { useChildApi } from '@/lib/hooks';
 import { errorMessage, put } from '@/lib/api';
-import { dayLabel, firstName, fmtDate, fmtDateTime, greeting, relative } from '@/lib/format';
+import { firstName, greeting, relative } from '@/lib/format';
 import { MOODS } from '@/lib/options';
 import type { Finding, Overview } from '@/lib/types';
 
@@ -35,7 +33,7 @@ function TodayRoutines({ data, childId, readOnly }: { data: Overview; childId: s
     if (readOnly) return;
     setBusy(id);
     try {
-      await put(`/api/children/${childId}/routines/${id}/log`, { status: done ? 'completed' : 'pending' });
+      await put(`/api/routines/${id}/log`, { status: done ? 'completed' : 'pending' });
       await mutate(`/api/children/${childId}/overview`);
     } catch (e) {
       toast(errorMessage(e), 'bad');
@@ -75,7 +73,7 @@ function DashboardInner() {
   const { child } = useChild();
   const { logEpisode } = useShell();
   const [showCheckin, setShowCheckin] = useState(false);
-  const { data, error, isLoading, mutate } = useChildApi<Overview>('/api/children/:id/overview');
+  const { data, error, isLoading, mutate } = useChildApi<Overview>('/overview');
 
   if (error) return <ErrorBox error={error} onRetry={() => mutate()} />;
   if (isLoading || !data || !child) return <div className="flex flex-col gap-4"><Skeleton className="h-32" /><Skeleton className="h-64" /></div>;
@@ -88,7 +86,7 @@ function DashboardInner() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-ink">{greeting()}, {firstName(user?.name || '')}</h1>
-        <p className="text-sm text-muted">Here is what's happening with {first} today.</p>
+        <p className="text-sm text-muted">Here is what&apos;s happening with {first} today.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -99,7 +97,7 @@ function DashboardInner() {
           {checkin ? (
             <div className="grid grid-cols-2 gap-4">
               <Stat label="Sleep" value={checkin.sleepHours ? `${checkin.sleepHours} hrs` : '-'} />
-              <Stat label="Mood" value={checkin.mood ? MOODS.find(m => m.value === checkin.mood)?.label : '-'} />
+              <Stat label="Mood" value={checkin.mood ? MOODS[checkin.mood]?.label : '-'} />
             </div>
           ) : (
             <p className="text-sm text-muted">A quick check-in helps spot patterns.</p>
@@ -146,7 +144,7 @@ function DashboardInner() {
         </Card>
       </div>
 
-      {showCheckin && <CheckinForm open={showCheckin} onClose={() => setShowCheckin(false)} childId={child._id} date={data.today.date} existing={checkin} onSaved={() => mutate()} />}
+      {showCheckin && <CheckInForm open={showCheckin} onClose={() => setShowCheckin(false)} childId={child._id} childName={child.name} date={data.today.date} existing={checkin} />}
     </div>
   );
 }

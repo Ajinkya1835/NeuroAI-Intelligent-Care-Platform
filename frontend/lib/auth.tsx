@@ -26,8 +26,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!s) { setReady(true); return; }
     setUser(s.user);
     setReady(true);
-    // refresh the profile in the background; a 401 clears the session via onUnauthorized
-    api<{ user: User }>('/api/auth/me').then((r) => { writeSession({ token: s.token, user: r.user }); setUser(r.user); }).catch(() => {});
+    // Refresh the profile in the background; a 401 clears the session via onUnauthorized.
+    api<{ user: User }>('/api/auth/me')
+      .then((r) => { writeSession({ token: s.token, user: r.user }); setUser(r.user); })
+      .catch(() => {});
   }, []);
 
   useEffect(() => onUnauthorized(() => {
@@ -36,7 +38,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!window.location.pathname.startsWith('/login')) router.replace('/login?expired=1');
   }), [router]);
 
-  const setSession = useCallback((token: string, u: User) => { writeSession({ token, user: u }); setUser(u); }, []);
+  const setSession = useCallback((token: string, u: User) => {
+    writeSession({ token, user: u });
+    setUser(u);
+  }, []);
 
   const login = useCallback(async (email: string, password: string) => {
     const r = await post<{ token: string; user: User }>('/api/auth/login', { email, password });
@@ -57,14 +62,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async (opts?: { everywhere?: boolean }) => {
-    if (opts?.everywhere) { try { await post('/api/auth/logout-all'); } catch { /* signing out anyway */ } }
+    if (opts?.everywhere) {
+      try { await post('/api/auth/logout-all'); } catch { /* signing out anyway */ }
+    }
     writeSession(null);
     try { window.localStorage.removeItem('neuroai.activeChild'); } catch { /* ignore */ }
     setUser(null);
     router.replace('/login');
   }, [router]);
 
-  const value = useMemo(() => ({ user, ready, login, register, setSession, updateUser, logout }), [user, ready, login, register, setSession, updateUser, logout]);
+  const value = useMemo(
+    () => ({ user, ready, login, register, setSession, updateUser, logout }),
+    [user, ready, login, register, setSession, updateUser, logout]
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

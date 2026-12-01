@@ -9,11 +9,14 @@ import { useConfirm, useToast } from '@/components/ui/overlay';
 import { RequireChild } from '@/components/shell/app-shell';
 import { useAuth } from '@/lib/auth';
 import { useChild } from '@/lib/child';
-import { useChildApi, useRefreshChild } from '@/lib/hooks';
+import { useChildApi } from '@/lib/hooks';
+import { useRefreshChild } from '@/components/grow/shared';
 import { del, errorMessage, post } from '@/lib/api';
 import { firstName, fmtDateTime, relative } from '@/lib/format';
 import type { Contact, Note, Person } from '@/lib/types';
 import { ContactForm } from '@/components/team/contact-form';
+
+type Filter = 'all' | 'team' | 'private';
 
 function NoteComposer({ childId, childName, isTherapist }: { childId: string; childName: string; isTherapist: boolean }) {
   const [text, setText] = useState('');
@@ -78,7 +81,7 @@ function NotesCard({ childId, childName, tz }: { childId: string; childName: str
       
       <div className="mt-5">
         {isTherapist ? (
-          <Tabs value={filter} onChange={setFilter} tabs={[
+          <Tabs<Filter> value={filter} onChange={setFilter} tabs={[
             { value: 'all', label: 'All', count: notes.length },
             { value: 'team', label: 'Shared', count: notes.filter((n) => n.visibility !== 'private').length },
             { value: 'private', label: 'Private', count: notes.filter((n) => n.visibility === 'private').length }

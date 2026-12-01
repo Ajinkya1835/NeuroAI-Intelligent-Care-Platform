@@ -3,11 +3,11 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const bcrypt = require('bcryptjs');
 const { start, stop, reset, request, mongoose } = require('./helpers');
-const { runMigrations, LOCK_ID } = require('../src/migrations/runner');
+const { runMigrations, status, LOCK_ID } = require('../src/migrations/runner');
 const { ensureDemo, LEGACY_DEMO_PARENTS } = require('../src/seed/demo');
 const M = require('../src/models');
 
-const quiet = { log() {}, warn() {}, error: console.error };
+const quiet = { log() {}, warn() {}, error() {} };
 let app;
 before(async () => { app = await start(); });
 after(stop);
@@ -111,7 +111,9 @@ test('v1 database is upgraded once, demo families cleaned up, real data untouche
   const demoTherapist = demoUsers.find((u) => u.role === 'therapist');
   assert.equal(demoParent.email, 'goon@example.com');
   assert.equal(demoTherapist.email, 'dr.ajinkya@neurocare.com');
-  assert.equal(await M.Child.countDocuments({ parentId: demoParent._id }), 2);
+  const demoChildren = await M.Child.find({ parentId: demoParent._id }).select('_id').lean();
+  assert.equal(demoChildren.length, 2);
+  assert.equal(await M.ActivityPlan.countDocuments({ childId: { $in: demoChildren.map((c) => c._id) } }), 4);
   assert.ok(await bcrypt.compare('password123', demoParent.passwordHash), 'migration preserves the existing demo password');
 
   // A second migration run and explicit seed must not duplicate data.
@@ -121,4 +123,26 @@ test('v1 database is upgraded once, demo families cleaned up, real data untouche
   assert.equal(second.skipped, 2);
   await ensureDemo({ log: () => {} });
   assert.deepEqual(await counts(), before);
+});
+
+test('a failed migration is not recorded and can be retried', async () => {
+  await reset();
+  let attempts = 0;
+  const migrations = [{
+    id: 'test-retryable-migration',
+    description: 'temporary failure test',
+    up: async () => {
+      attempts++;
+      if (attempts === 1) throw new Error('temporary failure');
+      return { inserted: true };
+    }
+  }];
+
+  await assert.rejects(runMigrations({ migrations, log: quiet }), /temporary failure/);
+  assert.equal(await col('_migrations').countDocuments({ _id: migrations[0].id }), 0);
+  assert.equal(await col('_migrations').countDocuments({ _id: LOCK_ID }), 0, 'lock is released after failure');
+
+  const retried = await runMigrations({ migrations, log: quiet });
+  assert.deepEqual(retried.applied, [migrations[0].id]);
+  assert.deepEqual((await status(migrations))[0].result, { inserted: true });
 });

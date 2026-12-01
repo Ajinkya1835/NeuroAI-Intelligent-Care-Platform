@@ -1,11 +1,11 @@
 // Routines and the daily check-off log (one log row per routine per local day).
-const express = require('express');
 const { Routine, RoutineLog } = require('../models');
 const { childRoute, loadOwned } = require('../middleware/access');
-const { z, parse, text, optionalText, dayKey: dayKeySchema, HttpError } = require('../lib/http');
+const { z, parse, text, optionalText, dayKey: dayKeySchema, HttpError, createRouter } = require('../lib/http');
 const { todayKey, addDays } = require('../lib/dates');
+const { routineWeek } = require('../services/routines');
 
-const router = express.Router();
+const router = createRouter();
 
 const routineBody = z.object({
   title: text(120, 1),
@@ -20,22 +20,7 @@ const routineBody = z.object({
 const pickProvided = (data, raw) => Object.fromEntries(Object.entries(data).filter(([k]) => raw && Object.prototype.hasOwnProperty.call(raw, k)));
 
 router.get('/children/:childId/routines', childRoute(), async (req, res) => {
-  const tz = req.child.timezone;
-  const today = todayKey(tz);
-  const [routines, logs] = await Promise.all([
-    Routine.find({ childId: req.child._id }).sort({ scheduleTime: 1, title: 1 }).lean(),
-    RoutineLog.find({ childId: req.child._id, date: { $gte: addDays(today, -30) } }).lean()
-  ]);
-  const logMap = new Map(logs.map((l) => [`${l.routineId}-${l.date}`, l.status]));
-  const items = routines.map((r) => ({
-    ...r,
-    history: Array.from({ length: 7 }, (_, i) => {
-      const date = addDays(today, -i);
-      return { date, status: logMap.get(`${r._id}-${date}`) || 'pending' };
-    }),
-    todayStatus: logMap.get(`${r._id}-${today}`) || 'pending'
-  }));
-  res.json(items);
+  res.json(await routineWeek(req.child));
 });
 
 router.post('/children/:childId/routines', childRoute({ parentOnly: true }), async (req, res) => {

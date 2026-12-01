@@ -2,7 +2,7 @@
 // Add or edit one contact (teacher, doctor, relative...). Parents only.
 import { useId, useState } from 'react';
 import { Save } from 'lucide-react';
-import { Button, cx } from '@/components/ui/core';
+import { Button } from '@/components/ui/core';
 import { Field, Input, Textarea } from '@/components/ui/form';
 import { Modal } from '@/components/ui/overlay';
 import { errorMessage, patch, post } from '@/lib/api';

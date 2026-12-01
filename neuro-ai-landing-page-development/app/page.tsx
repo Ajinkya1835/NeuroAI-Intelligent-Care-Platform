@@ -136,7 +136,7 @@ const features = [
     "sos",
     PhoneCall,
   ],
-];
+] as const;
 
 function Logo() {
   return (

@@ -14,7 +14,7 @@ import { useAuth } from '@/lib/auth';
 import { useChild } from '@/lib/child';
 import { useChildApi } from '@/lib/hooks';
 import { download, errorMessage } from '@/lib/api';
-import { addDays, dayKeyOf, dayLabel, firstName, fmtTime, todayIn } from '@/lib/format';
+import { dayKeyOf, dayLabel, firstName, fmtTime, todayIn } from '@/lib/format';
 import type { TimelineEvent } from '@/lib/types';
 
 type Period = '30' | '90' | '180';
@@ -145,7 +145,7 @@ function ReportsInner() {
             {REPORT_CONTENTS.map((s) => <li key={s} className="flex items-start gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600" />{s}</li>)}
           </ul>
           <Field label="Time period">
-            <Segmented label="Time period" value={period} onChange={setPeriod} options={PERIODS} />
+            <Segmented<Period> label="Time period" value={period} onChange={setPeriod} options={PERIODS} />
           </Field>
           <Button className="mt-4 w-full sm:w-auto" icon={Download} loading={busy === 'pdf'} onClick={downloadPdf}>Download PDF report</Button>
         </Card>

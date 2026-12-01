@@ -4,18 +4,17 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, BookOpen, CheckCircle2, ChevronDown, ChevronUp, Info, Pencil, Printer, Sparkles, Star, TrendingUp, TrendingDown } from 'lucide-react';
-import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, ErrorBox, Meter, PageHeader, Pill, Skeleton, Stat, cx } from '@/components/ui/core';
+import { Badge, Button, ButtonLink, Card, CardHeader, ErrorBox, Meter, PageHeader, Pill, Skeleton, Stat, cx } from '@/components/ui/core';
 import { RequireChild } from '@/components/shell/app-shell';
 import { useAuth } from '@/lib/auth';
 import { useChild } from '@/lib/child';
 import { useChildApi } from '@/lib/hooks';
-import { download, errorMessage, openFile } from '@/lib/api';
-import { firstName, relative } from '@/lib/format';
+import { firstName } from '@/lib/format';
 import type { TeachOverview, TeachModule, TeachModuleProgress, Worksheet, WorksheetStats } from '@/lib/types';
-import { AttemptModal, LEVELS, SubmissionRow, WorksheetHistory } from '@/components/grow/teach';
+import { AttemptModal, WorksheetHistory } from '@/components/grow/teach';
 import { stripMd, useRefreshChild } from '@/components/grow/shared';
 
-type ModuleDetail = { module: TeachModule & { howTo?: string; outcomes?: string[] }; progress: TeachModuleProgress };
+type ModuleDetail = { module: TeachModule & { howTo?: string; outcomes?: string[]; ageFit?: 'in' | 'below' | 'above' }; progress: TeachModuleProgress };
 
 function statusBadge(stats?: WorksheetStats) {
   if (!stats) return <Badge tone="neutral">Not started</Badge>;
@@ -43,7 +42,7 @@ function TeachInner() {
   const [expandedHistory, setExpandedHistory] = useState<string | null>(null);
 
   const { data: overview, error: overviewError, isLoading: overviewLoading, mutate: mutateOverview } = useChildApi<TeachOverview>('/teaching');
-  const { data: detail, error: detailError, isLoading: detailLoading, mutate: mutateDetail } = useChildApi<ModuleDetail>(`/teaching/${slug}`);
+  const { data: detail, error: detailError, isLoading: detailLoading, mutate: mutateDetail } = useChildApi<ModuleDetail>(slug ? `/teaching/modules/${slug}` : null);
 
   if (!child) return null;
   const tz = child.timezone;
@@ -64,7 +63,7 @@ function TeachInner() {
           subtitle={mod.summary}
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              {ageFitText((mod as any).ageFit, mod.ages)}
+              {mod.ageFit ? ageFitText(mod.ageFit, mod.ages) : null}
               <Button variant="secondary" icon={Printer} onClick={() => window.print()}>Print</Button>
             </div>
           } 
@@ -103,7 +102,7 @@ function TeachInner() {
                         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
                           <span>{ws.items.length} tasks</span>
                           {ws.minutes ? <span>{ws.minutes} min</span> : null}
-                          {ws.skills?.length ? <span className="flex gap-1">{ws.skills.map((s) => <Pill key={s}>{s}</Pill>)}</span> : null}
+                          {ws.skill ? <Pill>{ws.skill}</Pill> : null}
                         </div>
 
                         <div className="mt-4 border-t border-line-soft pt-3">

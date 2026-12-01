@@ -1,13 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { Activity, AlertTriangle, CalendarCheck, Clock, Flame, Gauge, Hourglass, Info, Plus, Sun, X } from 'lucide-react';
-import { Button, Card, CardHeader, EmptyState, ErrorBox, PageHeader, Skeleton, Stat } from '@/components/ui/core';
+import { Activity, CalendarCheck, Gauge, Hourglass, Plus, Sun } from 'lucide-react';
+import { Button, Card, CardHeader, EmptyState, ErrorBox, PageHeader, Skeleton, Stat, cx } from '@/components/ui/core';
 import { RequireChild, useShell } from '@/components/shell/app-shell';
 import { useChild } from '@/lib/child';
 import { useChildApi } from '@/lib/hooks';
-import { firstName, dayFmt } from '@/lib/format';
+import { firstName, dayLabel } from '@/lib/format';
 import type { Patterns } from '@/lib/types';
-import { ChartCard, CalendarHeat, ColumnChart, HBarChart, HeatGrid, LineChart } from '@/components/charts';
+import { ChartCard, CalendarHeat, ColumnChart, HBarChart, HeatGrid } from '@/components/charts';
 
 const INTENSITY_LABELS = ['', 'Mild', 'Noticeable', 'Moderate', 'Severe', 'Extreme'];
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
@@ -51,7 +51,7 @@ function PatternsBody({ data, days }: { data: Patterns; days: number }) {
       </div>
 
       <ChartCard title="Episodes by day" subtitle="Darker squares mean more episodes that day"
-        table={{ columns: ['Date', 'Episodes', 'Highest intensity'], rows: daysWithEpisodes.map((d) => [dayFmt(d.date), d.count, d.maxIntensity]) }}>
+        table={{ columns: ['Date', 'Episodes', 'Highest intensity'], rows: daysWithEpisodes.map((d) => [dayLabel(d.date), d.count, d.maxIntensity]) }}>
         <CalendarHeat days={data.daily.map((d) => ({ date: d.date, value: d.count }))} from={data.from} to={data.to} />
       </ChartCard>
 
@@ -140,7 +140,7 @@ function PatternsInner() {
     <div>
       <PageHeader title="Patterns" eyebrow="Understand"
         subtitle={`When, where and why ${name}'s episodes happen, and what helps.`} />
-      <div className="mb-6"><RangeFilter value={range} onChange={setRange} data={data} /></div>
+      <div className="mb-6"><RangeFilter value={range} onChange={setRange} /></div>
       {error && !data ? <ErrorBox error={error} onRetry={() => mutate()} /> : null}
       {isLoading && !data ? (
         <div className="grid gap-4 md:grid-cols-3">

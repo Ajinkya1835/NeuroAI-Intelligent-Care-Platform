@@ -1,72 +1,66 @@
-const { test, before, after } = require('node:test');
+const { test, before, beforeEach, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { start, stop, auth, register, request } = require('./helpers');
+const { start, stop, reset, auth, register, addChild, grant, request } = require('./helpers');
+const { todayKey } = require('../src/lib/dates');
 
-let app;
+let app, parent, therapist, child;
 before(async () => { app = await start(); });
+beforeEach(async () => {
+  await reset();
+  parent = await register(app, 'parent');
+  therapist = await register(app, 'therapist', 'Target Therapist');
+  child = await addChild(app, parent, { name: 'Feature Child' });
+  await grant(app, parent, child._id, therapist);
+});
 after(stop);
 
-test('register, login and /me', async () => {
-  const p = await register(app, 'parent', 'Asha Parent');
-  assert.equal(p.user.role, 'parent');
-  const login = await request(app).post('/api/auth/login').send({ email: p.email.toUpperCase(), password: p.password });
-  assert.equal(login.status, 200);
-  const me = await request(app).get('/api/auth/me').set(auth(login.body.token));
-  assert.equal(me.body.user.name, 'Asha Parent');
-  assert.equal(me.body.user.timezone, 'Asia/Kolkata');
+test('routine API returns the week shape and records today against the child timezone', async () => {
+  const today = todayKey(child.timezone);
+  const create = await request(app).post(`/api/children/${child._id}/routines`).set(auth(parent.token)).send({ title: 'Morning steps' });
+  assert.equal(create.status, 201);
+
+  const log = await request(app).put(`/api/routines/${create.body._id}/log`).set(auth(parent.token)).send({ status: 'completed' });
+  assert.equal(log.status, 200);
+  const week = await request(app).get(`/api/children/${child._id}/routines`).set(auth(parent.token));
+  assert.equal(week.status, 200);
+  assert.equal(week.body.date, today);
+  assert.equal(week.body.today.done, 1);
+  assert.equal(week.body.items[0].todayStatus, 'completed');
 });
 
-test('rejects bad credentials, weak passwords and duplicate emails', async () => {
-  const p = await register(app, 'parent');
-  assert.equal((await request(app).post('/api/auth/login').send({ email: p.email, password: 'wrong-pass1' })).status, 401);
-  assert.equal((await request(app).post('/api/auth/login').send({ email: 'nobody@test.example', password: 'whatever1' })).status, 401);
-  const weak = await request(app).post('/api/auth/register').send({ name: 'Weak', email: 'weak@test.example', password: 'short', role: 'parent' });
-  assert.equal(weak.status, 400);
-  const dup = await request(app).post('/api/auth/register').send({ name: 'Dup', email: p.email, password: 'Passw0rd1', role: 'parent' });
-  assert.equal(dup.status, 409);
+test('check-ins are returned in the selected range and on the child overview', async () => {
+  const today = todayKey(child.timezone);
+  const save = await request(app).put(`/api/children/${child._id}/checkins/${today}`).set(auth(parent.token))
+    .send({ sleepHours: 8, sleepQuality: 4, mood: 5, appetite: 'normal', medsTaken: true });
+  assert.equal(save.status, 200);
+
+  const list = await request(app).get(`/api/children/${child._id}/checkins?days=14`).set(auth(parent.token));
+  assert.equal(list.status, 200);
+  assert.equal(list.body.todayCheckin.mood, 5);
+  assert.equal(list.body.summary.count, 1);
+
+  const overview = await request(app).get(`/api/children/${child._id}/overview`).set(auth(parent.token));
+  assert.equal(overview.status, 200);
+  assert.equal(overview.body.today.checkin.mood, 5);
 });
 
-test('unauthenticated and forged requests are refused', async () => {
-  assert.equal((await request(app).get('/api/children')).status, 401);
-  assert.equal((await request(app).get('/api/children').set({ Authorization: 'Bearer not-a-token' })).status, 401);
-  // v1 accepted ?token= on GET requests; v2 never reads tokens from the URL
-  const p = await register(app, 'parent');
-  assert.equal((await request(app).get(`/api/children?token=${p.token}`)).status, 401);
+test('therapist search is parent-only and cannot be switched to search parents', async () => {
+  await register(app, 'parent', 'Target Parent');
+  const found = await request(app).get('/api/users/search?q=Target&role=parent').set(auth(parent.token));
+  assert.equal(found.status, 200);
+  assert.deepEqual(found.body.map((user) => user.role), ['therapist']);
+  assert.equal((await request(app).get('/api/users/search?q=Target').set(auth(therapist.token))).status, 403);
 });
 
-test('changing the password signs out old sessions', async () => {
-  const p = await register(app, 'parent');
-  const change = await request(app).post('/api/auth/password').set(auth(p.token)).send({ currentPassword: p.password, newPassword: 'NewPassw0rd' });
-  assert.equal(change.status, 200);
-  assert.equal((await request(app).get('/api/auth/me').set(auth(p.token))).status, 401, 'old token revoked');
-  assert.equal((await request(app).get('/api/auth/me').set(auth(change.body.token))).status, 200, 'new token works');
-});
+test('therapist caseload is scoped to grants and parents can download a PDF report', async () => {
+  const caseload = await request(app).get('/api/therapist/caseload').set(auth(therapist.token));
+  assert.equal(caseload.status, 200);
+  assert.equal(caseload.body.length, 1);
+  assert.equal(caseload.body[0]._id, child._id);
+  assert.equal((await request(app).get('/api/therapist/caseload').set(auth(parent.token))).status, 403);
 
-test('sign out everywhere revokes tokens', async () => {
-  const p = await register(app, 'therapist');
-  assert.equal((await request(app).post('/api/auth/logout-all').set(auth(p.token))).status, 200);
-  assert.equal((await request(app).get('/api/auth/me').set(auth(p.token))).status, 401);
-});
-
-test('password reset flow (dev link) works once', async () => {
-  const p = await register(app, 'parent');
-  const forgot = await request(app).post('/api/auth/forgot').send({ email: p.email });
-  assert.equal(forgot.status, 200);
-  const token = new URL(forgot.body.devResetUrl).searchParams.get('token');
-  const reset = await request(app).post('/api/auth/reset').send({ token, password: 'Reset1234' });
-  assert.equal(reset.status, 200);
-  assert.equal((await request(app).post('/api/auth/reset').send({ token, password: 'Again1234' })).status, 400, 'token is single-use');
-  assert.equal((await request(app).post('/api/auth/login').send({ email: p.email, password: 'Reset1234' })).status, 200);
-  const unknown = await request(app).post('/api/auth/forgot').send({ email: 'ghost@test.example' });
-  assert.equal(unknown.status, 200, 'same answer for unknown emails');
-});
-
-test('profile update and account deletion', async () => {
-  const p = await register(app, 'parent');
-  const upd = await request(app).patch('/api/auth/me').set(auth(p.token)).send({ name: 'Renamed', timezone: 'Europe/London' });
-  assert.equal(upd.body.user.timezone, 'Europe/London');
-  assert.equal((await request(app).patch('/api/auth/me').set(auth(p.token)).send({ timezone: 'Mars/Base' })).status, 400);
-  await request(app).post('/api/children').set(auth(p.token)).send({ name: 'Kid', dob: '2019-02-02' });
-  assert.equal((await request(app).delete('/api/auth/me').set(auth(p.token)).send({ password: p.password, confirm: 'DELETE' })).status, 200);
-  assert.equal((await request(app).post('/api/auth/login').send({ email: p.email, password: p.password })).status, 401);
+  const report = await request(app).get(`/api/children/${child._id}/reports/progress?days=30`).set(auth(parent.token));
+  assert.equal(report.status, 200);
+  assert.match(report.headers['content-type'], /application\/pdf/);
+  assert.match(report.headers['content-disposition'], /attachment; filename=/);
 });

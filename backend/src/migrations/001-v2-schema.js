@@ -63,7 +63,7 @@ module.exports = {
     for (const d of dupes) add('routinelogs.duplicatesMerged', await M.RoutineLog.collection.deleteMany({ _id: { $in: d.ids.slice(1) } }));
 
     // progress: tell therapist reviews and worksheet scores apart, and link reviews to their goal
-    add('progress.worksheet', await M.Progress.collection.updateMany({ source: { $exists: false }, obs: /worksheet/ }, { $set: { source: 'worksheet' } }));
+    add('progress.worksheet', await M.Progress.collection.updateMany({ source: { $exists: false }, obs: /worksheet/i }, { $set: { source: 'worksheet' } }));
     add('progress.therapist', await M.Progress.collection.updateMany({ source: { $exists: false } }, { $set: { source: 'therapist' } }));
     const unlinked = await M.Progress.collection.find({ source: 'therapist', goalId: { $exists: false } }).project({ childId: 1, area: 1 }).toArray();
     if (unlinked.length) {

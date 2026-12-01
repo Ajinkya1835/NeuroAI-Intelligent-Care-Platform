@@ -35,9 +35,8 @@ async function loadChild(req, childId, opts = {}) {
 }
 
 /** Route middleware for /children/:childId/... paths. */
-const childRoute = (opts) => async (req, _res, next) => {
-  await loadChild(req, req.params.childId, opts);
-  next();
+const childRoute = (opts) => (req, _res, next) => {
+  loadChild(req, req.params.childId, opts).then(() => next(), next);
 };
 
 /** Load a document by id, then check access to the child it belongs to. */

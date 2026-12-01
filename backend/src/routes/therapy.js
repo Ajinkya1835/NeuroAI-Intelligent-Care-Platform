@@ -1,14 +1,13 @@
 // Therapist workflow: goals + reviews, milestones, therapy sessions and home practice.
-const express = require('express');
 const { Goal, Progress, Milestone, TherapySession, Assignment, Activity } = require('../models');
 const { childRoute, loadOwned } = require('../middleware/access');
-const { z, parse, text, optionalText, objectId, dayKey: dayKeySchema, HttpError } = require('../lib/http');
+const { z, parse, text, optionalText, objectId, dayKey: dayKeySchema, HttpError, createRouter } = require('../lib/http');
 const { goalsFor, goalProgress } = require('../services/goals');
 const { notifyTeam } = require('../services/notify');
 const { TEACHING_BY_SLUG, findWorksheet } = require('../services/content');
 const { zonedTime, dayKey } = require('../lib/dates');
 
-const router = express.Router();
+const router = createRouter();
 const pickProvided = (data, raw) => Object.fromEntries(Object.entries(data).filter(([k]) => raw && Object.prototype.hasOwnProperty.call(raw, k)));
 
 // ---------- goals ----------

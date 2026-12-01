@@ -2,10 +2,9 @@
 // Home practice: short tasks the therapist sets between sessions; the parent ticks them off with
 // an optional note, and the therapist is notified.
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { ArrowRight, CalendarDays, CheckCircle2, ClipboardCheck, ListChecks, Pencil, Plus, Puzzle, RotateCcw, Trash2 } from 'lucide-react';
-import { Badge, Button, Card, EmptyState, ErrorBox, IconButton, PageHeader, Segmented, Skeleton, Tabs, cx } from '@/components/ui/core';
-import { Field, Input, Select, Textarea } from '@/components/ui/form';
+import { CalendarDays, CheckCircle2, ClipboardCheck, ListChecks, Pencil, Plus, Puzzle, RotateCcw, Trash2 } from 'lucide-react';
+import { Badge, Button, Card, EmptyState, ErrorBox, IconButton, PageHeader, Skeleton, Tabs, cx } from '@/components/ui/core';
+import { Field, Input, Textarea } from '@/components/ui/form';
 import { Modal, useConfirm, useToast } from '@/components/ui/overlay';
 import { RequireChild } from '@/components/shell/app-shell';
 import { useRefreshChild } from '@/components/grow/shared';
@@ -13,8 +12,8 @@ import { useAuth } from '@/lib/auth';
 import { useChild } from '@/lib/child';
 import { useChildApi } from '@/lib/hooks';
 import { del, errorMessage, patch, post } from '@/lib/api';
-import { dayLabel, firstName, fmtDate, relative, todayIn } from '@/lib/format';
-import type { ActivitiesResponse, Assignment, TeachModule, TeachModuleProgress, TeachOverview } from '@/lib/types';
+import { dayLabel, firstName, relative, todayIn } from '@/lib/format';
+import type { Assignment } from '@/lib/types';
 
 type Kind = Assignment['kind'];
 const KIND: Record<Kind, { label: string; icon: typeof ListChecks }> = {
@@ -63,6 +62,45 @@ function TaskModalBody({ onClose, childId, task, today, refresh }: TaskModalProp
         <Field label="Due date" optional htmlFor="task-due">
           <Input id="task-due" type="date" value={dueDate} min={today} onChange={(e) => setDueDate(e.target.value)} />
         </Field>
+      </div>
+    </Modal>
+  );
+}
+
+type CompleteModalProps = { task: Assignment | null; onClose: () => void; refresh: () => Promise<unknown>; childName: string };
+function CompleteModal({ task, onClose, refresh, childName }: CompleteModalProps) {
+  return task ? <CompleteModalBody key={task._id} task={task} onClose={onClose} refresh={refresh} childName={childName} /> : null;
+}
+
+function CompleteModalBody({ task, onClose, refresh, childName }: CompleteModalProps & { task: Assignment }) {
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const toast = useToast();
+
+  async function complete() {
+    setSaving(true); setError('');
+    try {
+      await post(`/api/assignments/${task._id}/complete`, { note: note.trim() });
+      await refresh();
+      toast('Practice marked complete');
+      onClose();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Modal open onClose={onClose} title="Mark practice complete" size="sm"
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={saving} onClick={complete}>Save</Button></>}>
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-ink-2">Add a note about how {childName} completed {task.title}.</p>
+        <Field label="Note for the therapist" optional htmlFor="completion-note">
+          <Textarea id="completion-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} />
+        </Field>
+        {error ? <p role="alert" className="text-sm text-rose-700">{error}</p> : null}
       </div>
     </Modal>
   );
@@ -168,7 +206,7 @@ function HomeworkInner() {
             </p>
           ) : null}
           
-          <Tabs value={tab} onChange={setTab} tabs={[{ value: 'open', label: 'To do', count: openItems.length }, { value: 'done', label: 'Done', count: doneItems.length }]} />
+          <Tabs<'open' | 'done'> value={tab} onChange={setTab} tabs={[{ value: 'open', label: 'To do', count: openItems.length }, { value: 'done', label: 'Done', count: doneItems.length }]} />
           
           {list.length ? (
             <ul className="flex flex-col gap-3">

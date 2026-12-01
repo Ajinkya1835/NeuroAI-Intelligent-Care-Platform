@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Save } from 'lucide-react';
 import { Button } from '@/components/ui/core';
 import { ChipPicker, Field, Input, NumberStepper, ScalePicker, Select, Textarea } from '@/components/ui/form';
 import { Modal, useToast } from '@/components/ui/overlay';
-import { errorMessage, post, put } from '@/lib/api';
+import { errorMessage, patch, post } from '@/lib/api';
 import { localInput } from '@/lib/format';
 import type { Episode } from '@/lib/types';
 
@@ -42,20 +42,19 @@ export function EpisodeForm({ open, onClose, childId, childName, episode }: { op
     notes: episode?.notes || ''
   }));
 
-  const set = (key: keyof typeof form, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm(prev => ({ ...prev, [key]: value }));
   const triggers = episode?.trigger ? [episode.trigger] : [];
 
   async function save() {
     setSaving(true);
     try {
-      const data = {
-        ...form,
-        date: form.when.split('T')[0],
-        time: form.when.split('T')[1]?.slice(0, 5) || '12:00',
-      };
+      const { when, ...fields } = form;
+      const timestamp = new Date(when);
+      if (Number.isNaN(timestamp.getTime())) { toast('Choose a valid date and time.', 'bad'); return; }
+      const data = { ...fields, ts: timestamp.toISOString() };
       
       if (episode) {
-        await put(`/api/episodes/${episode._id}`, data);
+      await patch(`/api/episodes/${episode._id}`, data);
       } else {
         await post(`/api/children/${childId}/episodes`, data);
       }

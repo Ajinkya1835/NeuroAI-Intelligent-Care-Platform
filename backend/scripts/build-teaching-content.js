@@ -69,7 +69,7 @@ function makeAdditionalModule(moduleDefinition) {
   }) };
 }
 
-const directory = path.join(__dirname, 'content', 'teaching');
+const directory = path.join(__dirname, '..', 'content', 'teaching');
 fs.mkdirSync(directory, { recursive: true });
 fs.writeFileSync(path.join(directory, 'early-learning-foundations.json'), JSON.stringify(moduleData, null, 2));
 sensoryModules.forEach((moduleDefinition) => fs.writeFileSync(path.join(directory, `${moduleDefinition.slug}.json`), JSON.stringify(makeAdditionalModule(moduleDefinition), null, 2)));

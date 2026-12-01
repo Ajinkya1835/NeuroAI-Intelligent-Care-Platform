@@ -1,12 +1,11 @@
 // Daily check-ins: last night's sleep, today's mood, appetite and medication, one per day.
-const express = require('express');
 const { DailyCheckin, Episode } = require('../models');
 const { childRoute } = require('../middleware/access');
-const { z, parse, optionalText, dayKey: dayKeySchema, HttpError } = require('../lib/http');
+const { z, parse, optionalText, dayKey: dayKeySchema, HttpError, createRouter } = require('../lib/http');
 const { todayKey, addDays, dayKey, startOfDay } = require('../lib/dates');
 const { avg, round1 } = require('../lib/stats');
 
-const router = express.Router();
+const router = createRouter();
 
 router.get('/children/:childId/checkins', childRoute(), async (req, res) => {
   const { days } = parse(z.object({ days: z.coerce.number().int().min(7).max(365).optional().default(30) }), req.query);
