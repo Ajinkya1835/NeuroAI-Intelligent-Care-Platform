@@ -1,11 +1,10 @@
 // Activity library with a per-child "fit" score, favourites, a simple plan, and feedback.
-const express = require('express');
 const { Activity, ActivityPlan, ActivityFeedback } = require('../models');
 const { childRoute } = require('../middleware/access');
-const { z, parse, objectId, optionalText, dayKey: dayKeySchema, HttpError, id } = require('../lib/http');
+const { z, parse, objectId, optionalText, dayKey: dayKeySchema, HttpError, id, createRouter } = require('../lib/http');
 const { ageFrom, todayKey, dayKey, addDays } = require('../lib/dates');
 
-const router = express.Router();
+const router = createRouter();
 const RATINGS = ['Completed', 'Enjoyed', 'Partly done', 'Too Difficult', 'Not today'];
 
 function fitFor(activity, child, feedback) {

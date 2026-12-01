@@ -14,7 +14,7 @@ import { useAuth } from '@/lib/auth';
 import { useChild } from '@/lib/child';
 import { useChildApi } from '@/lib/hooks';
 import { download, errorMessage } from '@/lib/api';
-import { addDays, dayKeyOf, dayLabel, firstName, fmtTime, todayIn } from '@/lib/format';
+import { dayKeyOf, dayLabel, firstName, fmtTime, todayIn } from '@/lib/format';
 import type { TimelineEvent } from '@/lib/types';
 
 type Period = '30' | '90' | '180';

@@ -22,7 +22,9 @@ function createApp() {
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, db: mongoose.connection.readyState === 1, version: '2.0.0' }));
 
+  app.use('/api', apiLimiter);
   app.use('/api', auth);
+  app.use('/api', requireAuth);
   app.use('/api', require('./routes/children'));
   app.use('/api', require('./routes/episodes'));
   app.use('/api', require('./routes/routines'));

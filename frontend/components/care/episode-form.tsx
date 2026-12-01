@@ -42,7 +42,7 @@ export function EpisodeForm({ open, onClose, childId, childName, episode }: { op
     notes: episode?.notes || ''
   }));
 
-  const set = (key: keyof typeof form, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm(prev => ({ ...prev, [key]: value }));
   const triggers = episode?.trigger ? [episode.trigger] : [];
 
   async function save() {

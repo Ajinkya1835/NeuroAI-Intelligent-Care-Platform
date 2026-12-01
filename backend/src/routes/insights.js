@@ -1,9 +1,8 @@
 // Patterns (charts data), findings, AI summary (opt-in) and the "Ask NeuroAI" assistant.
-const express = require('express');
 const { Episode, AiInsight } = require('../models');
 const { childRoute } = require('../middleware/access');
 const { aiLimiter } = require('../middleware/rateLimits');
-const { z, parse, text } = require('../lib/http');
+const { z, parse, text, createRouter } = require('../lib/http');
 const { DAY_MS, WEEKDAYS, dayKey, hourOf, weekdayOf, todayKey, addDays, lastDays } = require('../lib/dates');
 const { avg, round1, counts } = require('../lib/stats');
 const { buildProfile } = require('../services/profile');
@@ -12,7 +11,7 @@ const { adherenceByDay } = require('../services/routines');
 const assistant = require('../services/assistant');
 const ai = require('../services/ai');
 
-const router = express.Router();
+const router = createRouter();
 // The AI rate limit only applies when a request can actually reach the AI provider
 const aiOnly = (req, res, next) => (ai.enabledFor(req.child) ? aiLimiter(req, res, next) : next());
 const PARTS = ['Morning', 'Midday', 'Afternoon', 'Evening', 'Night'];

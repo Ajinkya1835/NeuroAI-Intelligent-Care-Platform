@@ -19,21 +19,25 @@ const publicUser = (u) => ({
 });
 
 async function requireAuth(req, _res, next) {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (!token) throw new HttpError(401, 'Please log in.');
-  let payload;
   try {
-    payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
-  } catch {
-    throw new HttpError(401, 'Your session has expired. Please log in again.');
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!token) throw new HttpError(401, 'Please log in.');
+    let payload;
+    try {
+      payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
+    } catch {
+      throw new HttpError(401, 'Your session has expired. Please log in again.');
+    }
+    const user = await User.findById(payload.sub).select('name email role timezone tokenVersion createdAt').lean();
+    if (!user || (user.tokenVersion || 0) !== (payload.tv || 0)) {
+      throw new HttpError(401, 'Your session has ended. Please log in again.');
+    }
+    req.user = publicUser(user);
+    next();
+  } catch (error) {
+    next(error);
   }
-  const user = await User.findById(payload.sub).select('name email role timezone tokenVersion createdAt').lean();
-  if (!user || (user.tokenVersion || 0) !== (payload.tv || 0)) {
-    throw new HttpError(401, 'Your session has ended. Please log in again.');
-  }
-  req.user = publicUser(user);
-  next();
 }
 
 const requireRole = (role) => (req, _res, next) => {

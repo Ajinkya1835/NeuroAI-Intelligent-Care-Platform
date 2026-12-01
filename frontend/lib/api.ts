@@ -1,3 +1,5 @@
+import type { User } from './types';
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 export class ApiError extends Error {
@@ -9,14 +11,14 @@ export class ApiError extends Error {
   }
 }
 
-export function readSession(): { token: string; user: any } | null {
+export function readSession(): { token: string; user: User } | null {
   try {
     const raw = window.localStorage.getItem('neuroai.session');
-    return raw ? JSON.parse(raw) : null;
+    return raw ? (JSON.parse(raw) as { token: string; user: User }) : null;
   } catch { return null; }
 }
 
-export function writeSession(session: { token: string; user: any } | null) {
+export function writeSession(session: { token: string; user: User } | null) {
   try {
     if (session) window.localStorage.setItem('neuroai.session', JSON.stringify(session));
     else window.localStorage.removeItem('neuroai.session');

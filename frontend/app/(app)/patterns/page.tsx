@@ -1,13 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { Activity, AlertTriangle, CalendarCheck, Gauge, Hourglass, Plus, Sun } from 'lucide-react';
+import { Activity, CalendarCheck, Gauge, Hourglass, Plus, Sun } from 'lucide-react';
 import { Button, Card, CardHeader, EmptyState, ErrorBox, PageHeader, Skeleton, Stat, cx } from '@/components/ui/core';
 import { RequireChild, useShell } from '@/components/shell/app-shell';
 import { useChild } from '@/lib/child';
 import { useChildApi } from '@/lib/hooks';
 import { firstName, dayLabel } from '@/lib/format';
 import type { Patterns } from '@/lib/types';
-import { ChartCard, CalendarHeat, ColumnChart, HBarChart, HeatGrid, LineChart } from '@/components/charts';
+import { ChartCard, CalendarHeat, ColumnChart, HBarChart, HeatGrid } from '@/components/charts';
 
 const INTENSITY_LABELS = ['', 'Mild', 'Noticeable', 'Moderate', 'Severe', 'Extreme'];
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];

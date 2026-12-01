@@ -306,13 +306,13 @@ null;
     } catch (e) { toast(errorMessage(e), 'bad'); }
   }
   async function remove(g: Goal) {
-    const ok = await confirm({ title: 'Delete this goal?', body: <>"{g.title}" and its {g.reviews} therapist review{g.reviews === 1 ? '' :
+    const ok = await confirm({ title: 'Delete this goal?', body: <>&quot;{g.title}&quot; and its {g.reviews} therapist review{g.reviews === 1 ? '' :
 's'} will be deleted. Home worksheet practice is kept. Archive it instead if you may want the history later.</>, confirmLabel: 'Delete goal', danger: true });
     if (!ok) return;
     try { await del(`/api/goals/${g._id}`); await refresh(); toast('Goal deleted'); } catch (e) { toast(errorMessage(e), 'bad'); }
   }
   async function removeMilestone(m: Milestone) {
-    const ok = await confirm({ title: 'Remove this milestone?', body: <>"{m.title}" will be removed from the timeline.</>, confirmLabel:
+    const ok = await confirm({ title: 'Remove this milestone?', body: <>&quot;{m.title}&quot; will be removed from the timeline.</>, confirmLabel:
 'Remove', danger: true });
     if (!ok) return;
     try { await del(`/api/milestones/${m._id}`); await refresh(); toast('Milestone removed'); } catch (e) { toast(errorMessage(e), 'bad'); }

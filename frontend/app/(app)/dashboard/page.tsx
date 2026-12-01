@@ -1,21 +1,19 @@
 'use client';
 // Today: everything a parent (or therapist) needs at a glance, from one API call.
 import { useState } from 'react';
-import Link from 'next/link';
 import { useSWRConfig } from 'swr';
 import {
-  Activity, ArrowRight, CalendarCheck, Check, ClipboardCheck, Lightbulb, MessageSquareText, Moon, Plus, ShieldAlert, Sparkles, Stethoscope,
-  Target, TrendingDown, TrendingUp
+  Activity, CalendarCheck, Check, Lightbulb, Moon, Sparkles, TrendingDown, TrendingUp
 } from 'lucide-react';
-import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, ErrorBox, Meter, Skeleton, Stat, cx } from '@/components/ui/core';
+import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, ErrorBox, Skeleton, Stat, cx } from '@/components/ui/core';
 import { useToast } from '@/components/ui/overlay';
 import { RequireChild, useShell } from '@/components/shell/app-shell';
 import { CheckInForm } from '@/components/care/checkin-form';
 import { useAuth } from '@/lib/auth';
 import { useChild } from '@/lib/child';
-import { LIVE, useChildApi } from '@/lib/hooks';
+import { useChildApi } from '@/lib/hooks';
 import { errorMessage, put } from '@/lib/api';
-import { dayLabel, firstName, fmtDate, fmtDateTime, greeting, relative } from '@/lib/format';
+import { firstName, greeting, relative } from '@/lib/format';
 import { MOODS } from '@/lib/options';
 import type { Finding, Overview } from '@/lib/types';
 
@@ -88,7 +86,7 @@ function DashboardInner() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-ink">{greeting()}, {firstName(user?.name || '')}</h1>
-        <p className="text-sm text-muted">Here is what's happening with {first} today.</p>
+        <p className="text-sm text-muted">Here is what&apos;s happening with {first} today.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

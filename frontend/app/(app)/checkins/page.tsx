@@ -97,7 +97,7 @@ function CheckinsInner() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader eyebrow="Care" title="Sleep & mood" subtitle={`Daily check-ins for ${child.name}.`}
-        actions={canEdit ? <Button icon={Plus} onClick={() => setFormDate(today)}>Add today's check-in</Button> : undefined} />
+        actions={canEdit ? <Button icon={Plus} onClick={() => setFormDate(today)}>Add today&apos;s check-in</Button> : undefined} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <Stat label="Check-ins" value={data?.summary.count ?? 0} icon={CalendarDays} />
         <Stat label="Average sleep" value={data?.summary.avgSleep == null ? '-' : `${data.summary.avgSleep} h`} icon={Moon} tone="lilac" />
@@ -106,7 +106,7 @@ function CheckinsInner() {
       {error && !data ? <ErrorBox error={error} onRetry={() => mutate()} /> : null}
       {isLoading && !data ? <div className="flex flex-col gap-3"><Skeleton className="h-64" /><Skeleton className="h-48" /></div> : null}
       {data && data.items.length === 0 ? (
-        <EmptyState icon={Moon} title="No check-ins recorded yet" action={canEdit ? <Button icon={Plus} onClick={() => setFormDate(today)}>Add today's check-in</Button> : undefined}>
+        <EmptyState icon={Moon} title="No check-ins recorded yet" action={canEdit ? <Button icon={Plus} onClick={() => setFormDate(today)}>Add today&apos;s check-in</Button> : undefined}>
           A quick daily check-in helps connect sleep and mood with the rest of the care record.
         </EmptyState>
       ) : null}

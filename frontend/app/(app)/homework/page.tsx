@@ -2,7 +2,6 @@
 // Home practice: short tasks the therapist sets between sessions; the parent ticks them off with
 // an optional note, and the therapist is notified.
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { CalendarDays, CheckCircle2, ClipboardCheck, ListChecks, Pencil, Plus, Puzzle, RotateCcw, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, ErrorBox, IconButton, PageHeader, Skeleton, Tabs, cx } from '@/components/ui/core';
 import { Field, Input, Textarea } from '@/components/ui/form';

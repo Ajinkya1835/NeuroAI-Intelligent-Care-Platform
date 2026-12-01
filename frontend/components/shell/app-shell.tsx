@@ -5,13 +5,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, Check, ChevronDown, LogOut, Menu, Plus, Settings, ShieldAlert, UserPlus, X } from 'lucide-react';
+import { Bell, Check, ChevronDown, LogOut, Menu, Plus, Settings, ShieldAlert, X } from 'lucide-react';
 import { useSWRConfig } from 'swr';
 import { Avatar, Button, Spinner, cx } from '@/components/ui/core';
 import { useAuth } from '@/lib/auth';
 import { ChildProvider, useChild } from '@/lib/child';
 import { useApi } from '@/lib/hooks';
-import { post } from '@/lib/api';
 import { relative } from '@/lib/format';
 import type { Episode, Notification } from '@/lib/types';
 import { EpisodeForm } from '@/components/care/episode-form';

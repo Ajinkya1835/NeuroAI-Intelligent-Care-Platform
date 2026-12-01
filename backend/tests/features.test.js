@@ -64,4 +64,3 @@ test('therapist caseload is scoped to grants and parents can download a PDF repo
   assert.match(report.headers['content-type'], /application\/pdf/);
   assert.match(report.headers['content-disposition'], /attachment; filename=/);
 });
-});

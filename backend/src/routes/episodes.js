@@ -1,14 +1,13 @@
 // Episodes: logging, viewing, editing, and deleting meltdowns/shutdowns.
-const express = require('express');
 const { Episode } = require('../models');
 const { childRoute, loadOwned } = require('../middleware/access');
-const { z, parse, text, optionalText, stringList, dayKey: dayKeySchema, HttpError } = require('../lib/http');
+const { z, parse, text, optionalText, stringList, dayKey: dayKeySchema, HttpError, createRouter } = require('../lib/http');
 const { addDays, startOfDay, endOfDay, todayKey } = require('../lib/dates');
 const { avg, round1, counts } = require('../lib/stats');
 const { notifyTeam } = require('../services/notify');
 const { episodesCsv } = require('../services/exports');
 
-const router = express.Router();
+const router = createRouter();
 
 const episodeBody = z.object({
   ts: z.coerce.date().optional(),

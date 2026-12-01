@@ -12,9 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { useApi } from '@/lib/hooks';
 import { errorMessage, put } from '@/lib/api';
 import { todayIn, weekdayOfKey } from '@/lib/format';
-import type { ChildDetail, RoutineItem } from '@/lib/types';
-
-type ScheduleRoutine = Pick<RoutineItem, '_id' | 'title' | 'scheduleTime' | 'steps' | 'days' | 'active' | 'todayStatus'>;
+import type { ChildDetail, RoutineWeek } from '@/lib/types';
 
 export default function SchedulePage() {
   const { childId } = useParams<{ childId: string }>();
@@ -23,12 +21,12 @@ export default function SchedulePage() {
   const { mutate } = useSWRConfig();
   useEffect(() => { if (ready && !user) router.replace('/login'); }, [ready, user, router]);
   const { data: child, error: childError, isLoading: childLoading, mutate: reloadChild } = useApi<ChildDetail>(user ? `/api/children/${childId}` : null);
-  const { data: routines, error, isLoading, mutate: reload } = useApi<ScheduleRoutine[]>(user ? `/api/children/${childId}/routines` : null, { refreshInterval: 60_000 });
+  const { data: routines, error, isLoading, mutate: reload } = useApi<RoutineWeek>(user ? `/api/children/${childId}/routines` : null, { refreshInterval: 60_000 });
   const todayKey = child ? todayIn(child.timezone) : '';
   const today = useMemo(() => {
     if (!todayKey) return [];
     const weekday = weekdayOfKey(todayKey);
-    return (routines || []).filter((routine) => routine.active && routine.days.includes(weekday));
+    return (routines?.items || []).filter((routine) => routine.active && routine.days.includes(weekday));
   }, [routines, todayKey]);
   const firstOpen = today.findIndex((routine) => routine.todayStatus !== 'completed');
   const [index, setIndex] = useState<number | null>(null);

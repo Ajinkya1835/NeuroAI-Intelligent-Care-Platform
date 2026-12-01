@@ -1,15 +1,14 @@
 // Miscellaneous routes: notifications, user search, and global utilities.
-const express = require('express');
 const { Notification, User, AiInsight, Child } = require('../models');
 const { requireAuth } = require('../middleware/auth');
 const { childRoute } = require('../middleware/access');
-const { z, parse, text, HttpError, objectId } = require('../lib/http');
+const { z, parse, text, HttpError, objectId, createRouter } = require('../lib/http');
 const { buildProfile } = require('../services/profile');
 const { analyze } = require('../services/insights');
 const { buildReportPdf } = require('../services/pdf/report');
 const { todayKey, addDays } = require('../lib/dates');
 
-const router = express.Router();
+const router = createRouter();
 
 // ---------- notifications ----------
 router.get('/notifications', requireAuth, async (req, res) => {
@@ -49,12 +48,13 @@ router.get('/users/search', requireAuth, async (req, res) => {
 
   if (req.user.role !== 'parent') throw new HttpError(403, 'Only parents can search for therapists.');
 
+  const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const users = await User.find({
     role: 'therapist',
     _id: { $ne: req.user.id }, // don't return yourself
     $or: [
-      { name: { $regex: q, $options: 'i' } },
-      { email: { $regex: q, $options: 'i' } }
+      { name: { $regex: esc, $options: 'i' } },
+      { email: { $regex: esc, $options: 'i' } }
     ]
   })
   .select('name email role')

@@ -1,12 +1,11 @@
 // Routines and the daily check-off log (one log row per routine per local day).
-const express = require('express');
 const { Routine, RoutineLog } = require('../models');
 const { childRoute, loadOwned } = require('../middleware/access');
-const { z, parse, text, optionalText, dayKey: dayKeySchema, HttpError } = require('../lib/http');
+const { z, parse, text, optionalText, dayKey: dayKeySchema, HttpError, createRouter } = require('../lib/http');
 const { todayKey, addDays } = require('../lib/dates');
 const { routineWeek } = require('../services/routines');
 
-const router = express.Router();
+const router = createRouter();
 
 const routineBody = z.object({
   title: text(120, 1),

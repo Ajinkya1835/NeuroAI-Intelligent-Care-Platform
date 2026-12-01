@@ -21,7 +21,7 @@ export function AttemptModal(props: AttemptModalProps) {
   return props.open ? <AttemptModalBody key={`${props.moduleSlug}:${props.worksheet.id}`} {...props} /> : null;
 }
 
-function AttemptModalBody({ open, onClose, moduleSlug, worksheet, childId, childName, timezone, refresh }: AttemptModalProps) {
+function AttemptModalBody({ open, onClose, moduleSlug, worksheet, childId, childName, refresh }: AttemptModalProps) {
   const toast = useToast();
   const [marks, setMarks] = useState<Record<string, number>>({});
   const [engagement, setEngagement] = useState('');

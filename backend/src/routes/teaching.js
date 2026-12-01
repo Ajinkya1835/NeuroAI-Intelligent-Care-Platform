@@ -1,11 +1,10 @@
 // "Teach": printable home worksheets. Each task is marked 2 = on their own, 1 = with help,
 // 0 = not yet. 80%+ on a worksheet = mastered (creates a milestone the first time).
-const express = require('express');
 const multer = require('multer');
 const config = require('../config');
 const { Progress, Milestone, TeachingSubmission } = require('../models');
 const { childRoute, loadOwned } = require('../middleware/access');
-const { z, parse, optionalText, dayKey: dayKeySchema, HttpError } = require('../lib/http');
+const { z, parse, optionalText, dayKey: dayKeySchema, HttpError, createRouter } = require('../lib/http');
 const { ageFrom, todayKey, addDays, dayKey } = require('../lib/dates');
 const { avg, round0 } = require('../lib/stats');
 const { TEACHING, TEACHING_BY_SLUG, worksheetsOf, findWorksheet, publicTeachingModule } = require('../services/content');
@@ -14,7 +13,7 @@ const { saveUpload, deleteUpload, uploads } = require('../db');
 const { notifyTeam } = require('../services/notify');
 const { mongoose } = require('../db');
 
-const router = express.Router();
+const router = createRouter();
 const MASTERY = 80;
 
 const upload = multer({
@@ -210,7 +209,7 @@ router.post('/children/:childId/teaching/submissions', childRoute({ parentOnly: 
   if (newMilestone) {
     await notifyTeam(req, req.child, { type: 'milestone', title: `${req.child.name} mastered a worksheet: ${w.title}`, link: '/homework' });
   } else {
-    await notifyTeam(req, req.child, { type: 'homework', title: `${req.child.name} completed a worksheet: ${w.title}`, body: `Score: ${percent}%`, link: '/homework' }, { only: 'therapist' });
+    await notifyTeam(req, req.child, { type: 'homework', title: `${req.child.name} completed a worksheet: ${w.title}`, body: `Score: ${percent}%`, link: '/homework' }, { only: 'therapists' });
   }
   res.status(201).json(publicSubmission(sub.toObject()));
 });

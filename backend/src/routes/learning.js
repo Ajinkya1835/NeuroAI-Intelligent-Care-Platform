@@ -1,13 +1,12 @@
 // "Learn": the parent course (lessons with 1-2 questions, a 5-question quiz per chapter).
 // Progress always belongs to the signed-in parent; no ids are taken from the request.
-const express = require('express');
 const { LearningProgress } = require('../models');
 const { requireRole } = require('../middleware/auth');
-const { z, parse, dayKey: dayKeySchema, HttpError } = require('../lib/http');
+const { z, parse, dayKey: dayKeySchema, HttpError, createRouter } = require('../lib/http');
 const { LEARNING, LEARNING_BY_SLUG, lessonsOf, publicLearningModule } = require('../services/content');
 const { todayKey, addDays } = require('../lib/dates');
 
-const router = express.Router();
+const router = createRouter();
 const QUIZ_MINUTES = 3;
 const MASTERY = 0.8;
 
